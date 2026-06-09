@@ -1,0 +1,3324 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#0d0d14">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="支点">
+<link rel="manifest" href="manifest.json">
+<title>支点 — AI时代成长伙伴</title>
+<style>
+/* ============================================================
+   RESET
+   ============================================================ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0b0d16;--surface:#10131f;--card:#161a28;--card-hover:#1c2134;
+  --gold:#a8b8d8;--gold-hover:#b8c8e8;--gold-bg:rgba(160,180,210,.06);
+  --blue:#a0b8d8;--teal:#8aaa9a;--red:#c89898;
+  --text:#f2eff8;--text2:#b2b0c0;--text3:#727080;
+  --border:#262a3c;--input-bg:#1a1e30;
+  --radius:14px;--radius-sm:10px;--nav-h:64px;
+  --accent:rgba(150,175,200,.05);--accent2:rgba(130,155,180,.04);
+  --gradient-angle:135deg;
+  --glow-green:rgba(90,180,140,.08);--glow-blue:rgba(130,160,210,.06);--glow-purple:rgba(140,130,190,.05);
+}
+/* Time-based themes */
+:root.morning{--accent:rgba(160,185,200,.06);--accent2:rgba(140,165,140,.04);--bg:#0e101a}
+:root.afternoon{--accent:rgba(135,160,195,.06);--accent2:rgba(125,155,148,.04);--bg:#0d0f19}
+:root.evening{--accent:rgba(155,145,185,.06);--accent2:rgba(165,135,125,.05);--bg:#0e0f1a}
+:root.night{--accent:rgba(115,135,165,.04);--accent2:rgba(95,105,135,.03);--bg:#0a0c16}
+:root.force-light{--bg:#f4f3f6;--surface:#fafafc;--card:#fff;--card-hover:#f2f0f6;--text:#18182c;--text2:#5c5a6a;--text3:#908e9a;--border:#e4e2ea;--input-bg:#f4f3f6}
+:root.force-dark{--bg:#0e0f1a;--surface:#141625;--card:#1a1d32;--text:#e4e2ec;--text2:#9a98aa;--text3:#5e5c6e;--border:#282a3e;--input-bg:#1a1e30}
+
+/* Search input */
+.search-input{
+  width:100%;background:rgba(12,14,24,.6);border:1.5px solid rgba(160,180,210,.12);
+  border-radius:20px;padding:8px 16px;font-size:13px;color:var(--text);
+  margin-bottom:12px;transition:border-color .2s;
+}
+.search-input:focus{border-color:#bcc8d8}
+html{font-size:16px;letter-spacing:.2px}
+body{
+  font-family:"Inter",-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  background:var(--bg);color:var(--text);line-height:1.6;
+  -webkit-font-smoothing:antialiased;overscroll-behavior:none;
+  max-width:480px;margin:0 auto;min-height:100dvh;position:relative;
+  padding-bottom:var(--nav-h);
+  transition:background 1.2s ease;
+}
+body::before{content:'';position:fixed;top:0;left:50%;transform:translateX(-50%);width:480px;max-width:100vw;height:100%;background:radial-gradient(ellipse at 50% 0%,var(--glow-blue),transparent 60%),radial-gradient(ellipse at 80% 60%,var(--glow-green),transparent 50%),radial-gradient(ellipse at 20% 80%,var(--glow-purple),transparent 50%);pointer-events:none;z-index:0}
+/* Subtle ambient glow per time */
+:root.morning body{background:linear-gradient(180deg,#121019 0%,#0f0e14 40%,#0d0d14 100%)}
+:root.afternoon body{background:linear-gradient(180deg,#0f131b 0%,#0d0f15 40%,#0d0d14 100%)}
+:root.evening body{background:linear-gradient(180deg,#13101a 0%,#0f0d15 40%,#0d0d14 100%)}
+:root.night body{background:linear-gradient(180deg,#0c0e1a 0%,#0a0c16 40%,#0d0d14 100%)}
+button{touch-action:manipulation;font:inherit;color:inherit;outline:none;border:none;background:none;cursor:pointer}
+input,textarea{font:inherit;color:inherit;outline:none;border:none;background:none}
+::selection{background:var(--gold-bg);color:#bcc8d8}
+
+/* ============================================================
+   SCREENS
+   ============================================================ */
+.screen{display:none;padding:20px 16px;animation:fadeIn .35s ease;position:relative;z-index:1}
+.screen.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeSlide{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
+#onboard-content>*{animation:fadeSlide .3s ease}
+@keyframes slideUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes popIn{0%{opacity:0;transform:scale(.9)}70%{transform:scale(1.03)}100%{opacity:1;transform:scale(1)}}
+
+/* ============================================================
+   BOTTOM NAV
+   ============================================================ */
+.bottom-nav{
+  position:fixed;bottom:0;left:50%;transform:translateX(-50%);
+  width:100%;max-width:480px;height:var(--nav-h);
+  background:rgba(22,22,31,.92);border-top:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-around;
+  z-index:100;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+}
+.nav-item{
+  display:flex;flex-direction:column;align-items:center;gap:3px;
+  padding:8px 20px;cursor:pointer;transition:all .2s;
+  color:var(--text3);font-size:11px;font-weight:500;
+  -webkit-tap-highlight-color:transparent;
+}
+.nav-item .ni{font-size:21px;transition:transform .2s}
+.nav-item.active{color:#bcc8d8}.nav-item.active .ni{transform:scale(1.1)}
+.nav-item:active .ni{transform:scale(.85)}
+
+/* ============================================================
+   TOAST
+   ============================================================ */
+.toast{
+  position:fixed;top:20px;left:50%;transform:translateX(-50%);z-index:300;
+  background:linear-gradient(175deg,var(--card),rgba(20,26,40,.95));border:1px solid rgba(160,180,210,.1);border-radius:20px;
+  padding:10px 20px;font-size:13px;color:var(--text);
+  animation:toastIn .35s ease;box-shadow:0 8px 32px rgba(0,0,0,.5);
+  pointer-events:none;
+}
+@keyframes toastIn{from{opacity:0;transform:translateX(-50%) translateY(-12px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+
+/* ============================================================
+   ONBOARDING
+   ============================================================ */
+.onboard-header{text-align:center;padding:44px 0 28px}
+.onboard-header .logo{font-size:52px;margin-bottom:12px;display:block}
+.onboard-header h1{font-size:22px;font-weight:700;color:#bcc8d8;margin-bottom:4px}
+.onboard-header p{color:var(--text2);font-size:13px}
+.step-dots{display:flex;gap:8px;justify-content:center;margin-bottom:24px}
+.step-dot{width:8px;height:8px;border-radius:50%;background:var(--border);transition:all .3s}
+.step-dot.done{background:var(--gold);width:24px;border-radius:4px}
+.question-label{font-size:15px;font-weight:600;margin-bottom:6px;color:var(--text)}
+.question-desc{font-size:12px;color:var(--text3);margin-bottom:18px}
+.option-grid{display:grid;gap:10px}
+.option-btn{
+  background:var(--card);border:1.5px solid var(--border);border-radius:var(--radius);
+  padding:14px 16px;text-align:left;font-size:14px;cursor:pointer;transition:all .2s;
+  display:flex;align-items:center;gap:10px;color:var(--text);
+  -webkit-tap-highlight-color:transparent;
+}
+.option-btn:active,.option-btn.selected{border-color:#bcc8d8;background:var(--gold-bg)}
+.option-btn .oi{font-size:20px}
+.input-row input{
+  width:100%;background:rgba(12,14,24,.6);border:1.5px solid rgba(160,180,210,.12);
+  border-radius:var(--radius);padding:14px 16px;font-size:15px;color:var(--text);
+  transition:border-color .2s;
+}
+.input-row input:focus{border-color:#bcc8d8}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  padding:12px 28px;border-radius:var(--radius);font-size:15px;font-weight:600;
+  cursor:pointer;transition:all .2s;-webkit-tap-highlight-color:transparent;
+}
+.btn-primary{background:var(--gold);color:#0d0d14}
+.btn-primary:active{background:var(--gold-hover);transform:scale(.96)}
+.btn-outline{border:1.5px solid var(--border);color:var(--text)}
+.btn-outline:active{background:var(--card)}
+.btn-ghost{color:var(--text2);padding:8px 16px;font-size:13px}
+.btn-sm{padding:8px 16px;font-size:13px;border-radius:20px}
+.btn-block{width:100%;justify-content:center}
+.btn:disabled{opacity:.5;pointer-events:none}
+
+/* ============================================================
+   FIRST LEVER (guided experience after onboarding)
+   ============================================================ */
+.first-lever-header{text-align:center;padding:24px 0}
+.first-lever-header .fl-icon{font-size:56px;display:block;margin-bottom:12px}
+.first-lever-header h2{font-size:20px;font-weight:700;margin-bottom:4px}
+.first-lever-header p{font-size:13px;color:var(--text2)}
+.starter-cards{display:grid;gap:10px;margin-bottom:20px}
+.starter-card{
+  background:var(--card);border:1.5px solid var(--border);border-radius:var(--radius);
+  padding:16px;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:14px;
+  -webkit-tap-highlight-color:transparent;
+}
+.starter-card:active,.starter-card.picked{border-color:#bcc8d8;background:var(--gold-bg);transform:scale(.98)}
+.starter-card .sc-icon{font-size:32px;flex-shrink:0}
+.starter-card .sc-info{flex:1;min-width:0}
+.starter-card .sc-title{font-size:15px;font-weight:600;color:var(--text)}
+.starter-card .sc-desc{font-size:12px;color:var(--text3);margin-top:2px}
+.guided-input{margin-bottom:16px}
+.guided-input label{font-size:13px;color:var(--text2);margin-bottom:8px;display:block}
+.guided-input textarea{
+  width:100%;background:rgba(12,14,24,.6);border:1.5px solid rgba(160,180,210,.12);
+  border-radius:var(--radius);padding:14px 14px 14px 14px;font-size:15px;
+  color:var(--text);resize:none;min-height:90px;line-height:1.5;transition:border-color .2s;
+}
+.guided-input textarea:focus{border-color:#bcc8d8}
+.guided-input textarea::placeholder{color:var(--text3);font-size:14px}
+
+/* ============================================================
+   HOME SCREEN
+   ============================================================ */
+.home-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.home-top .greeting{font-size:13px;color:var(--text2);line-height:1.4;animation:gentleFloat 6s ease-in-out infinite}.home-top .greeting strong{font-size:17px;display:block;margin-top:1px;background:linear-gradient(135deg,#bcc8d8,#90a89a,#bcc8d8);background-size:200% auto;-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:softShimmer 4s linear infinite}
+.streak-badge{
+  display:flex;align-items:center;gap:5px;background:var(--gold-bg);
+  padding:8px 14px;border-radius:20px;font-size:13px;font-weight:600;color:#bcc8d8;
+}
+.music-toggle{
+  width:32px;height:32px;border-radius:50%;background:rgba(20,24,38,.8);border:1px solid rgba(160,180,210,.1);
+  display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px;
+  transition:all .3s;-webkit-tap-highlight-color:transparent;
+}
+.music-toggle:hover,.music-toggle.on{background:rgba(61,214,200,.12);border-color:rgba(61,214,200,.35)}
+.music-toggle.on{animation:musicGlow 3s ease-in-out infinite}
+@keyframes musicGlow{0%,100%{box-shadow:0 0 0 0 rgba(61,214,200,.2)}50%{box-shadow:0 0 12px 2px rgba(61,214,200,.15)}}
+.streak-badge .sf{font-size:17px}
+
+/* Hero quote */
+.hero-quote{
+  text-align:center;padding:6px 0 16px;
+  font-family:"STSong","Songti SC","Noto Serif SC",Georgia,"Times New Roman",serif;
+  font-size:17px;font-weight:400;color:var(--text2);letter-spacing:2px;
+  font-style:italic;line-height:1.4;
+  opacity:.85;transition:color .8s ease;
+}
+.hero-quote .hq-highlight{color:#bcc8d8;font-style:normal;margin:0 2px}
+.buzijue-mini{background:rgba(30,25,25,.3);border:1px solid rgba(240,160,96,.1);border-radius:var(--radius);margin-bottom:14px;overflow:hidden}.buzijue-mini .bzj-toggle{display:flex;align-items:center;gap:8px;padding:10px 14px;cursor:pointer}.buzijue-mini .bzj-name{font-size:13px;font-weight:700;color:#f0a060;letter-spacing:3px}.buzijue-mini .bzj-hint{font-size:10px;color:var(--text3);flex:1}.buzijue-mini .bzj-arrow{font-size:10px;color:var(--text3)}.buzijue-mini .bzj-body{padding:8px 14px 12px;border-top:1px solid rgba(240,160,96,.06)}.buzijue-mini .bzj-line{font-size:11px;color:var(--text2);line-height:2}
+
+
+/* Main input card */
+.main-card{
+  background:linear-gradient(175deg,var(--card),rgba(20,26,40,.95));border:1px solid rgba(160,180,210,.1);border-radius:var(--radius);
+  padding:20px;margin-bottom:14px;position:relative;overflow:hidden;
+}
+.main-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--gold),var(--teal))}
+.main-card .mc-label{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:2px;margin-bottom:12px}.quick-asks{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;padding:4px 0}.quick-ask{font-size:12px;padding:7px 14px;border-radius:18px;background:rgba(160,180,210,.08);border:1px solid rgba(160,180,210,.15);color:var(--text2);cursor:pointer;transition:all .2s;white-space:nowrap;-webkit-tap-highlight-color:transparent}.quick-ask:hover,.quick-ask:active{background:rgba(160,180,210,.12);border-color:rgba(160,180,210,.25);color:#c8d4e8}.main-card .mc-ai-model{font-size:9px;color:var(--text3);text-align:right;margin-bottom:6px;letter-spacing:.5px;opacity:.6}
+.main-card .mc-subtitle{font-size:11px;color:var(--text3);margin-bottom:14px;font-style:italic;letter-spacing:.5px;opacity:.7}
+.main-card .mc-subtitle{font-size:11px;color:var(--text3);margin-bottom:14px;font-style:italic;letter-spacing:.5px;opacity:.7}
+.mc-levers{
+  display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:14px;
+  scrollbar-width:none;-ms-overflow-style:none;-webkit-overflow-scrolling:touch;
+  scroll-snap-type:x proximity;
+}
+.mc-levers::-webkit-scrollbar{display:none}
+.mc-lever{
+  padding:8px 14px;border-radius:20px;font-size:13px;background:var(--surface);
+  border:1px solid var(--border);cursor:pointer;white-space:nowrap;transition:all .2s;
+  color:var(--text2);flex-shrink:0;scroll-snap-align:start;
+  -webkit-tap-highlight-color:transparent;
+}
+.mc-lever:active,.mc-lever.on{border-color:#bcc8d8;color:#bcc8d8;background:var(--gold-bg);transform:scale(.95)}
+.mc-cat-sep{font-size:10px;color:var(--text3);padding:8px 4px;flex-shrink:0;letter-spacing:1px}
+.main-card .input-wrap{position:relative}
+.main-card textarea{
+  width:100%;background:rgba(12,14,24,.6);border:1.5px solid rgba(160,180,210,.12);
+  border-radius:var(--radius);padding:12px 44px 12px 14px;font-size:15px;
+  color:var(--text);resize:none;min-height:72px;line-height:1.55;transition:border-color .2s;
+}
+.main-card textarea:focus{border-color:rgba(160,180,210,.4);box-shadow:0 0 20px rgba(160,180,210,.06)}
+.main-card textarea::placeholder{color:var(--text3);font-size:14px}
+.input-actions{position:absolute;right:6px;bottom:6px;display:flex;gap:4px;z-index:2}
+.img-btn{
+  width:32px;height:32px;border-radius:50%;background:rgba(20,24,38,.8);border:1px solid rgba(160,180,210,.1);
+  display:flex;align-items:center;justify-content:center;cursor:pointer;
+  font-size:14px;transition:all .2s;
+  -webkit-tap-highlight-color:transparent;
+}
+.img-btn:active{background:var(--gold-bg);border-color:#bcc8d8}
+.img-btn.processing{background:var(--teal);border-color:var(--teal);animation:pulse 1.2s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(232,75,91,.5)}50%{box-shadow:0 0 0 10px rgba(232,75,91,0)}}
+#ocr-progress{padding:4px 0}
+.main-card .mc-bar{display:flex;align-items:center;justify-content:flex-end;margin-top:12px}
+.main-card .mc-bar .btn-primary{padding:10px 24px;font-size:14px;white-space:nowrap}
+.mc-hint{font-size:11px;color:var(--text3);margin-top:8px;text-align:right}
+
+/* Result */
+.result-card{
+  background:linear-gradient(175deg,var(--card),rgba(20,26,40,.95));border:1px solid rgba(160,180,210,.1);border-radius:var(--radius);
+  padding:20px;margin-bottom:14px;animation:popIn .35s ease;position:relative;
+}
+.clear-btn{
+  position:absolute;top:10px;right:10px;width:28px;height:28px;
+  border-radius:50%;background:transparent;border:none;color:var(--text3);
+  font-size:16px;letter-spacing:.2px;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  transition:all .2s;z-index:5;line-height:1;
+}
+.clear-btn:hover,.clear-btn:active{color:var(--text);background:var(--border)}
+.result-card .r-title{font-size:16px;letter-spacing:.2px;font-weight:700;margin-bottom:12px;color:var(--text)}
+.result-card .r-body{
+  background:var(--input-bg);border-radius:var(--radius-sm);padding:18px 16px;
+  font-size:14px;line-height:2.0;white-space:pre-wrap;margin-bottom:14px;
+  max-height:420px;overflow-y:auto;color:var(--text);letter-spacing:.3px;
+}
+.result-card .r-tip{font-size:13px;color:var(--teal);margin-bottom:14px;line-height:1.5}
+.r-metrics{display:flex;gap:8px;margin-bottom:14px}
+.r-metric{flex:1;background:var(--surface);border-radius:var(--radius-sm);padding:10px;text-align:center}
+.r-metric .rmv{font-size:20px;font-weight:700;color:#bcc8d8}
+.r-metric .rml{font-size:10px;color:var(--text3);margin-top:2px}
+.r-actions{display:flex;gap:8px}
+.r-actions .btn{flex:1}
+.pw-free-left{background:rgba(240,160,96,.08);border:1px solid rgba(240,160,96,.15);border-radius:8px;padding:8px 12px;font-size:11px;color:#f0a060;text-align:center;margin-bottom:12px}
+.pw-value-prop{font-size:12px;color:var(--text2);line-height:1.7;margin-bottom:16px;text-align:center}
+.pw-value-prop span{color:#bcc8d8;font-weight:600}
+.invite-card{background:linear-gradient(135deg,rgba(160,180,210,.06),rgba(144,168,154,.04));border:1px solid rgba(160,180,210,.1);border-radius:10px;padding:12px 14px;margin-top:10px;text-align:center}
+.invite-card .ic-title{font-size:13px;font-weight:600;color:var(--text);margin-bottom:4px}
+.invite-card .ic-desc{font-size:11px;color:var(--text3);margin-bottom:8px}
+.invite-card .ic-link{display:flex;align-items:center;gap:6px;background:var(--input-bg);border:1px solid var(--border);border-radius:8px;padding:8px 10px;font-size:11px;color:var(--text2);word-break:break-all}
+.invite-card .ic-link .icl-text{flex:1;font-size:10px}
+.invite-card .ic-link .icl-copy{font-size:12px;cursor:pointer;color:#bcc8d8;padding:2px 8px}
+
+/* Section */
+.sec-title{font-size:13px;font-weight:600;color:var(--text2);margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.btn-clear-history{font-size:14px;background:none;border:none;cursor:pointer;padding:0 4px;opacity:.4;transition:opacity .2s;margin-left:auto}
+.btn-clear-history:hover{opacity:.8}
+.contact-creator{text-align:center;padding:20px 0 12px;opacity:.5;transition:opacity .3s}.contact-creator:hover{opacity:.7}.cc-divider{width:30px;height:1px;background:rgba(160,180,210,.15);margin:0 auto 12px}.cc-content{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--text3)}.cc-label{letter-spacing:1px}.cc-name{color:var(--text2)}.cc-phone{color:var(--text3)}.cc-wechat{color:var(--text3);cursor:pointer;text-decoration:underline;text-underline-offset:3px}.cc-qr{display:none;margin-top:6px}.cc-qr.show{display:block}.cc-qr img{width:80px;height:auto;border-radius:6px;opacity:.8;filter:grayscale(30%)}.cc-reveal{font-size:11px;color:var(--text3);cursor:pointer;opacity:.4;transition:opacity .2s;text-align:center;display:block}.cc-reveal:hover{opacity:.7}.icp-footer{text-align:center;padding:4px 0 12px;font-size:10px;opacity:.35}.icp-footer a{color:var(--text3);text-decoration:none;transition:opacity .2s}.icp-footer a:hover{opacity:.6}
+.history-list{display:flex;flex-direction:column;gap:6px}
+.history-item{
+  background:var(--card);border-radius:var(--radius-sm);padding:12px 14px;
+  display:flex;align-items:center;gap:10px;cursor:pointer;transition:all .2s;
+  -webkit-tap-highlight-color:transparent;
+}
+.history-item:active{background:var(--card-hover)}
+.history-item .hi{font-size:20px;flex-shrink:0}
+.history-item .hc{flex:1;min-width:0}
+.history-item .hct{font-size:13px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.history-item .hcd{font-size:11px;color:var(--text3);margin-top:2px}
+.history-item .hm{font-weight:700;color:#bcc8d8;font-size:14px;flex-shrink:0}
+
+/* ============================================================
+   LOADING
+   ============================================================ */
+.loading-block{display:flex;align-items:center;justify-content:center;padding:28px;gap:10px;color:var(--text2);font-size:14px}
+.spinner{width:20px;height:20px;border:2px solid var(--border);border-top-color:#bcc8d8;border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes starGlow{0%,100%{opacity:.7;transform:scale(1)}50%{opacity:1;transform:scale(1.15)}}
+@keyframes flameRhythm{0%,100%{transform:scale(1) rotate(0deg);filter:drop-shadow(0 0 8px rgba(240,160,96,.5))}25%{transform:scale(1.12) rotate(-4deg);filter:drop-shadow(0 0 16px rgba(255,180,100,.7))}50%{transform:scale(.92) rotate(3deg);filter:drop-shadow(0 0 5px rgba(240,140,80,.35))}75%{transform:scale(1.08) rotate(-2deg);filter:drop-shadow(0 0 18px rgba(255,160,90,.65))}}
+@keyframes gateGlow{0%,100%{box-shadow:0 0 20px rgba(160,180,210,.08),0 0 60px rgba(160,180,210,.03)}50%{box-shadow:0 0 30px rgba(160,180,210,.15),0 0 80px rgba(160,180,210,.06)}}
+@keyframes gateReveal{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}@keyframes warmPulse{0%,100%{opacity:1}50%{opacity:.7}}@keyframes gentleFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}@keyframes softShimmer{0%{background-position:-200% center}100%{background-position:200% center}}
+
+/* ============================================================
+   WISDOM GATE
+   ============================================================ */
+.wisdom-gate{
+  background:var(--card);border:1px solid rgba(160,180,210,.15);border-radius:var(--radius);
+  padding:0;margin-bottom:14px;overflow:hidden;position:relative;
+  animation:gateGlow 4s ease-in-out infinite;
+}
+.wisdom-gate::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,rgba(160,180,210,.4),rgba(144,168,154,.4),transparent);
+}
+.wg-header{
+  display:flex;align-items:center;gap:12px;padding:16px 18px 12px;
+  cursor:default;
+}
+.wg-header .wg-avatar{
+  width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,rgba(160,180,210,.2),rgba(144,168,154,.15));
+  display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;
+  border:1.5px solid rgba(160,180,210,.2);
+}
+.wg-header .wg-info{flex:1;min-width:0}
+.wg-header .wg-author{font-size:10px;color:var(--text3);letter-spacing:1px;margin-bottom:1px}
+.wg-header .wg-title{font-size:14px;font-weight:700;color:var(--text);letter-spacing:.5px}
+.wg-header .wg-count{font-size:11px;color:var(--text3);flex-shrink:0}
+.wg-divider{margin:0 18px;height:1px;background:linear-gradient(90deg,transparent,rgba(160,180,210,.1),transparent)}
+.wg-intro{padding:8px 18px 4px;font-size:11px;color:var(--text3);line-height:1.6;font-style:italic}
+.wg-list{display:flex;flex-direction:column;gap:2px;padding:6px 10px 10px}
+.wg-item{
+  padding:12px 10px;border-radius:var(--radius-sm);cursor:pointer;
+  transition:all .2s;position:relative;
+  -webkit-tap-highlight-color:transparent;
+}
+.wg-item:hover,.wg-item:active{background:var(--accent)}
+.wg-item .wgi-top{display:flex;align-items:center;gap:8px}
+.wg-item .wgi-icon{font-size:18px;flex-shrink:0}
+.wg-item .wgi-title{font-size:13px;font-weight:600;color:var(--text);flex:1}
+.wg-item .wgi-enter{font-size:10px;color:var(--text3);flex-shrink:0;opacity:0;transition:all .2s}
+.wg-item:hover .wgi-enter,.wg-item:active .wgi-enter{opacity:1;color:#bcc8d8}
+.wg-item.expanded .wgi-enter{opacity:0}
+.wg-item .wgi-excerpt{font-size:11px;color:var(--text3);margin-top:4px;margin-left:26px;line-height:1.5}
+.wg-item .wgi-body{display:none;font-size:12px;color:var(--text2);line-height:1.8;margin-top:8px;margin-left:26px;padding:10px 12px;background:var(--accent);border-radius:8px;border-left:2px solid rgba(160,180,210,.3)}
+.wg-item.expanded .wgi-body{display:block;animation:gateReveal .3s ease}
+.wg-item .wgi-tag{display:inline-block;font-size:9px;padding:2px 8px;border-radius:10px;background:var(--gold-bg);color:#bcc8d8;margin-top:6px;margin-left:26px;letter-spacing:.5px}
+.wg-creator{padding:0 10px 6px}
+.wg-creator-inner{background:linear-gradient(135deg,rgba(180,160,120,.06),rgba(160,180,210,.04));border:1px solid rgba(180,160,120,.12);border-radius:var(--radius-sm);padding:14px;position:relative;overflow:hidden}
+.wg-creator-inner::before{content:'';position:absolute;left:0;top:8px;bottom:8px;width:3px;background:linear-gradient(180deg,rgba(200,170,120,.5),rgba(200,170,120,.1));border-radius:0 2px 2px 0}
+.wg-creator-label{font-size:10px;color:rgba(200,170,120,.7);letter-spacing:2px;margin-bottom:6px;display:flex;align-items:center;gap:6px}
+.wg-creator-label .wgc-dot{width:6px;height:6px;border-radius:50%;background:rgba(200,170,120,.5)}
+.wg-creator-text{font-size:13px;color:var(--text);line-height:1.8;cursor:pointer;transition:all .2s}
+.wg-creator-text:hover{color:#bcc8d8}
+.wg-creator-text .wgc-more{font-size:11px;color:rgba(200,170,120,.6);margin-left:4px}
+.wg-section-sep{display:flex;align-items:center;gap:8px;padding:8px 10px 4px;font-size:10px;color:var(--text3);letter-spacing:1px}
+.wg-section-sep::after{content:'';flex:1;height:1px;background:rgba(160,180,210,.06)}
+.wg-detail-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(8,8,18,.94);z-index:200;display:none;flex-direction:column;overflow-y:auto;animation:fadeIn .25s ease}
+.wg-detail-overlay.active{display:flex}
+.wg-detail-header{display:flex;align-items:center;gap:10px;padding:16px 18px;position:sticky;top:0;background:rgba(8,8,18,.9);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);z-index:2;border-bottom:1px solid rgba(160,180,210,.08)}
+.wg-detail-back{display:flex;align-items:center;gap:4px;font-size:13px;color:var(--text2);cursor:pointer;padding:6px 10px;border-radius:8px;transition:all .2s;-webkit-tap-highlight-color:transparent}
+.wg-detail-back:active{background:var(--card)}
+.wg-detail-meta{flex:1;text-align:right;font-size:11px;color:var(--text3)}
+.wg-detail-body{padding:20px 18px 40px;max-width:480px;margin:0 auto;width:100%}
+.wg-detail-body .wgd-icon{font-size:48px;display:block;margin-bottom:16px;text-align:center}
+.wg-detail-body .wgd-title{font-size:20px;font-weight:700;color:var(--text);margin-bottom:6px;text-align:center;letter-spacing:.5px}
+.wg-detail-body .wgd-from{font-size:11px;color:var(--text3);text-align:center;margin-bottom:20px;font-style:italic}
+.wg-detail-body .wgd-divider{width:40px;height:2px;background:linear-gradient(90deg,rgba(160,180,210,.4),rgba(144,168,154,.4));margin:0 auto 20px;border-radius:1px}
+.wg-detail-body .wgd-content{font-size:14px;color:var(--text2);line-height:2.2;letter-spacing:.3px;white-space:pre-line;word-break:break-word}
+.wg-detail-body .wgd-content p{margin-bottom:14px}
+.wg-detail-body .wgd-tag{display:inline-block;font-size:10px;padding:4px 12px;border-radius:12px;background:var(--gold-bg);color:#bcc8d8;margin-top:20px;letter-spacing:.5px}
+.wisdom-motto{text-align:center;padding:14px 18px;margin-bottom:14px;background:linear-gradient(135deg,rgba(160,180,210,.04),rgba(144,168,154,.03));border:1px solid rgba(160,180,210,.08);border-radius:var(--radius);position:relative}
+.wisdom-motto::before{content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);width:30px;height:1px;background:rgba(160,180,210,.3);border-radius:1px}
+.wisdom-motto .wm-line{font-family:"STSong","Songti SC","Noto Serif SC",Georgia,serif;font-size:13px;color:var(--text2);line-height:2.2;letter-spacing:1px;font-style:italic}
+.wisdom-motto .wm-line:first-child{color:#bcc8d8}
+.home-settings{display:flex;align-items:center;gap:10px;padding:0;margin-bottom:14px}
+.home-settings .hs-btn{display:flex;align-items:center;gap:6px;padding:8px 14px;border-radius:20px;font-size:12px;font-weight:500;background:linear-gradient(175deg,var(--card),rgba(20,26,40,.95));border:1px solid rgba(160,180,210,.1);color:var(--text2);cursor:pointer;transition:all .2s;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+.home-settings .hs-btn:active{background:var(--gold-bg);border-color:#bcc8d8;color:var(--text)}
+.home-settings .hs-icon{font-size:14px}
+.home-settings .hs-label{min-width:40px;text-align:center}
+
+/* ============================================================
+   EMPTY
+   ============================================================ */
+.empty-state{text-align:center;padding:36px 20px;color:var(--text3)}
+.empty-state .ee{font-size:44px;margin-bottom:10px;display:block}
+.empty-state p{font-size:13px;line-height:1.6}
+
+/* ============================================================
+   LEVER LIBRARY
+   ============================================================ */
+.lib-top{margin-bottom:20px}
+.lib-top h2{font-size:20px;font-weight:700;margin-bottom:4px}
+.lib-top p{font-size:13px;color:var(--text2)}
+.cat-block{margin-bottom:24px}
+.cat-block .cb-name{font-size:13px;font-weight:600;color:var(--text2);margin-bottom:4px}
+.cat-block .cb-desc{font-size:11px;color:var(--text3);margin-bottom:10px}
+.lever-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.lever-card{
+  background:linear-gradient(175deg,var(--card),rgba(20,26,40,.95));border:1px solid rgba(160,180,210,.1);border-radius:var(--radius);
+  padding:14px;cursor:pointer;transition:all .2s;
+  -webkit-tap-highlight-color:transparent;
+}
+.lever-card:active{background:var(--card-hover);border-color:#bcc8d8}
+.lever-card .lc-icon{font-size:28px;margin-bottom:6px;display:block}
+.lever-card .lc-name{font-size:13px;font-weight:600;color:var(--text);margin-bottom:3px}
+.lever-card .lc-meta{font-size:11px;color:var(--text3);margin-bottom:6px}
+.lever-card .lc-bar{height:3px;background:var(--border);border-radius:2px;overflow:hidden}
+.lever-card .lc-bar .fill{height:100%;background:var(--gold);border-radius:2px;transition:width .5s ease}
+
+/* Flame icon animation */
+.lc-icon svg{animation:flameFlicker 1.2s ease-in-out infinite}
+.lc-icon svg:nth-child(odd){animation-delay:.6s}
+@keyframes flameFlicker{
+  0%,100%{transform:scale(1);opacity:.82}
+  30%{transform:scale(1.1) rotate(-3deg);opacity:1}
+  60%{transform:scale(.92) rotate(2deg);opacity:.7}
+  85%{transform:scale(1.06) rotate(-1deg);opacity:.9}
+}
+
+/* ============================================================
+   PROFILE
+   ============================================================ */
+.profile-top{text-align:center;padding:16px 0 20px}
+.profile-avatar{width:60px;height:60px;border-radius:50%;background:var(--gold-bg);display:flex;align-items:center;justify-content:center;font-size:28px;margin:0 auto 10px}
+.profile-name{font-size:18px;font-weight:700}
+.profile-meta{font-size:12px;color:var(--text2);margin-top:3px}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:20px}
+.stat-card{
+  background:linear-gradient(175deg,var(--card),rgba(20,26,40,.95));border:1px solid rgba(160,180,210,.1);border-radius:var(--radius);
+  padding:14px;text-align:center;
+}
+.stat-card .sv{font-size:26px;font-weight:700;color:#bcc8d8}
+.stat-card .sl{font-size:11px;color:var(--text3);margin-top:3px}
+
+/* Report */
+.monthly-report{
+  background:linear-gradient(135deg,#1a1a2e,#16213e);border:1px solid var(--border);
+  border-radius:var(--radius);padding:18px;margin-bottom:14px;
+}
+.monthly-report h4{font-size:14px;color:#bcc8d8;margin-bottom:12px}
+.monthly-report .mr{display:flex;justify-content:space-between;padding:5px 0;font-size:12px;color:var(--text2);border-bottom:1px solid rgba(255,255,255,.06)}
+.monthly-report .mr:last-child{border:none}
+.monthly-report .mr .mrv{font-weight:600;color:var(--text)}
+
+/* ============================================================
+   PAYWALL
+   ============================================================ */
+.pw-overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:200;
+  display:flex;align-items:flex-end;justify-content:center;
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+}
+.pw-card{
+  background:var(--surface);border-radius:20px 20px 0 0;padding:24px 20px 32px;
+  width:100%;max-width:480px;animation:slideUp .4s ease;
+}
+.pw-card .pwi{font-size:48px;text-align:center;margin-bottom:8px}
+.pw-card h3{font-size:20px;text-align:center;margin-bottom:6px}
+.pw-card .pwd{text-align:center;color:var(--text2);font-size:13px;margin-bottom:18px;line-height:1.5}
+.pw-stats{display:flex;gap:8px;margin-bottom:18px}
+.pw-stat{flex:1;background:var(--card);border-radius:var(--radius-sm);padding:10px;text-align:center}
+.pw-stat .psv{font-size:18px;font-weight:700;color:#bcc8d8}
+.pw-stat .psl{font-size:10px;color:var(--text3)}
+.pw-plans{display:flex;gap:8px;margin-bottom:16px}
+.pw-plan{
+  flex:1;background:var(--card);border:2px solid var(--border);border-radius:var(--radius);
+  padding:14px;text-align:center;cursor:pointer;transition:all .2s;
+}
+.pw-plan.on{border-color:#bcc8d8;background:var(--gold-bg)}
+.pw-plan .pp{font-size:22px;font-weight:700;color:#bcc8d8}
+.pw-plan .ppd{font-size:11px;color:var(--text3);margin-top:1px}
+.pw-plan .ppt{font-size:11px;color:var(--text2);margin-top:4px}
+.pw-close{display:block;width:100%;text-align:center;color:var(--text3);font-size:12px;margin-top:14px;padding:8px;cursor:pointer}
+
+/* Celebration overlay */
+.celebrate-overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:250;
+  display:flex;align-items:center;justify-content:center;
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  animation:fadeIn .3s ease;
+}
+.celebrate-card{
+  text-align:center;padding:28px 24px;max-width:320px;animation:popIn .5s ease;
+}
+.celebrate-card .ce-emoji{font-size:64px;display:block;margin-bottom:12px;animation:popIn .6s ease}
+.celebrate-card .ce-title{font-size:22px;font-weight:700;color:#bcc8d8;margin-bottom:6px}
+.celebrate-card .ce-msg{font-size:14px;color:var(--text2);line-height:1.6;margin-bottom:6px}
+.celebrate-card .ce-detail{font-size:12px;color:var(--text3);margin-bottom:16px;line-height:1.5}
+.celebrate-card .ce-btn{padding:10px 32px;background:var(--gold);color:#000;border:none;border-radius:20px;font-size:14px;font-weight:600;cursor:pointer}
+/* Confetti particles */
+.ce-particle{
+  position:fixed;z-index:251;pointer-events:none;animation:confettiFall 2s ease-out forwards;
+  font-size:20px;
+}
+@keyframes confettiFall{
+  0%{opacity:1;transform:translateY(0) rotate(0deg) scale(1)}
+  100%{opacity:0;transform:translateY(100vh) rotate(720deg) scale(.5)}
+}
+
+/* Growth insight */
+.growth-insight{
+  background:rgba(61,214,200,.06);border:1px solid rgba(61,214,200,.15);
+  border-radius:var(--radius-sm);padding:10px 14px;margin-top:10px;
+  font-size:12px;color:var(--teal);line-height:1.6;position:relative;z-index:1;
+}
+
+/* Share panel */
+.share-overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:200;
+  display:flex;align-items:flex-end;justify-content:center;
+  backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);
+}
+.share-panel{
+  background:var(--surface);border-radius:20px 20px 0 0;padding:20px 16px 28px;
+  width:100%;max-width:480px;animation:slideUp .35s ease;
+}
+.share-panel h4{text-align:center;font-size:16px;letter-spacing:.2px;margin-bottom:18px;color:var(--text)}
+.share-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.share-target{
+  display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 8px;
+  cursor:pointer;border-radius:var(--radius);transition:all .2s;
+  -webkit-tap-highlight-color:transparent;
+}
+.share-target:active{background:var(--card)}
+.share-target .st-icon{
+  width:48px;height:48px;border-radius:50%;display:flex;align-items:center;
+  justify-content:center;font-size:24px;
+}
+.st-wechat{background:#07c160;color:#fff}
+.st-moments{background:#07c160;color:#fff}
+.st-red{background:#fe2c55;color:#fff}
+.st-copy{background:linear-gradient(175deg,var(--card),rgba(20,26,40,.95));border:1px solid rgba(160,180,210,.1);color:var(--text)}
+.st-more{background:linear-gradient(175deg,var(--card),rgba(20,26,40,.95));border:1px solid rgba(160,180,210,.1);color:var(--text)}
+.share-target .st-label{font-size:11px;color:var(--text2)}
+.share-close{display:block;width:100%;text-align:center;color:var(--text3);font-size:14px;padding:10px;cursor:pointer;margin-top:4px}
+
+/* Master insight card */
+.master-card{
+  background:linear-gradient(135deg,#1a1a2e,#1a1f2e);border:1px solid rgba(180,195,215,.15);
+  border-radius:var(--radius);padding:16px;margin-bottom:14px;
+}
+.master-card .mc-head{font-size:12px;color:#bcc8d8;font-weight:600;margin-bottom:6px;display:flex;align-items:center;gap:6px}
+.master-card .mc-head .mch-icon{font-size:18px}
+.master-card .mc-title{font-size:14px;font-weight:700;color:var(--text);margin-bottom:8px}
+.master-card .mc-insight{font-size:13px;color:var(--text2);line-height:1.65;margin-bottom:10px}
+.master-card .mc-contrast{
+  background:rgba(0,0,0,.25);border-radius:var(--radius-sm);padding:10px 12px;
+  font-size:12px;line-height:1.65;white-space:pre-wrap;color:var(--text3);
+}
+.master-card .mc-contrast .mcc-label{font-size:10px;color:#bcc8d8;margin-bottom:4px;letter-spacing:1px;text-transform:uppercase}
+.master-card .mc-mechanism{
+  background:rgba(61,214,200,.06);border:1px solid rgba(61,214,200,.15);border-radius:var(--radius-sm);
+  padding:10px 12px;margin:10px 0;font-size:12px;line-height:1.7;color:var(--text2);
+}
+.master-card .mc-mechanism .mcm-label{font-size:10px;color:var(--teal);margin-bottom:4px;letter-spacing:1px;font-weight:600}
+
+/* My Window Dashboard */
+.window-card{
+  background:linear-gradient(135deg,#1a1520,#1a1a2e,#151a24);border:1px solid rgba(180,195,215,.12);
+  border-radius:var(--radius);padding:18px;margin-bottom:16px;position:relative;overflow:visible;
+}
+.window-card::after{content:'';position:absolute;top:-30px;right:-30px;width:100px;height:100px;background:radial-gradient(circle,rgba(160,185,215,.06),transparent 70%);border-radius:50%}
+.window-top{display:flex;align-items:center;gap:12px;margin-bottom:14px;position:relative;z-index:1}
+.window-avatar{width:50px;height:50px;border-radius:50%;background:var(--gold-bg);display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0}
+.window-info{flex:1}
+.window-name{font-size:16px;letter-spacing:.2px;font-weight:700;color:var(--text)}
+.window-level{font-size:12px;color:#bcc8d8;font-weight:600;margin-top:2px}
+.window-tagline{font-size:11px;color:var(--text3);margin-top:2px}
+.window-goal-inner{font-size:13px;color:var(--gold);font-style:italic;cursor:pointer;margin:3px 0;line-height:1.4;transition:opacity .2s;padding:4px 8px;background:rgba(150,170,200,.04);border-radius:6px;border:1px dashed rgba(150,170,200,.15)}
+.window-goal-inner:hover{opacity:.7;background:rgba(150,170,200,.08)}
+.window-bars{margin-bottom:12px;position:relative;z-index:1}
+.window-bar-row{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.window-bar-label{font-size:10px;color:var(--text3);width:40px;text-align:right;flex-shrink:0}
+.window-bar-track{flex:1;height:4px;background:var(--border);border-radius:2px;overflow:hidden}
+.window-bar-fill{height:100%;border-radius:2px;transition:width .8s ease}
+.wb-ability{background:linear-gradient(90deg,#7eb8da,#92c8e8)}
+.wb-cognitive{background:linear-gradient(90deg,#a0b8d8,#b0c8e8)}
+.wb-express{background:linear-gradient(90deg,#8898c0,#98a8d0)}
+.wb-action{background:linear-gradient(90deg,#90b0c8,#a0c0d8)}
+.wb-emotion{background:linear-gradient(90deg,#b898a8,#c8a8b8)}
+.wb-macro{background:linear-gradient(90deg,#98a8c0,#a8b8d0)}
+.wb-health{background:linear-gradient(90deg,#90b0a0,#a0c0b0)}
+.window-foot{font-size:11px;color:var(--text2);line-height:1.5;position:relative;z-index:1}
+.window-goal{
+  font-size:13px;color:var(--gold);font-style:italic;text-align:center;padding:8px 0 4px;
+  position:relative;z-index:1;cursor:pointer;transition:all .2s;line-height:1.6;
+  border-top:1px solid var(--border);margin-top:8px;
+}
+.window-goal:hover{opacity:.8}
+
+/* Growth Image Card */
+.growth-img-wrap{text-align:center;margin:16px 0}
+.growth-card{
+  width:100%;max-width:380px;margin:0 auto;border-radius:20px;overflow:hidden;
+  background:linear-gradient(170deg,#1a1b2e 0%,#1e2038 25%,#1c1f35 50%,#1a1d30 75%,#1e2038 100%);
+  border:1px solid rgba(180,190,210,.12);padding:0;position:relative;
+  box-shadow:0 12px 60px rgba(0,0,0,.5),0 0 0 1px rgba(180,190,210,.04) inset;
+}
+.growth-card .gc-accent-line{height:2px;background:linear-gradient(90deg,transparent,rgba(140,170,210,.5),#8caad2,rgba(140,170,210,.5),transparent)}
+.growth-card .gc-top{text-align:center;padding:28px 28px 0}
+.growth-card .gc-badge{display:inline-block;padding:5px 18px;border-radius:20px;font-size:11px;font-weight:500;background:rgba(140,170,210,.08);color:#8caad2;margin-bottom:14px;border:1px solid rgba(140,170,210,.12);letter-spacing:2px;text-transform:uppercase}
+.growth-card .gc-name{font-size:22px;font-weight:600;color:#e8eaf0;margin-bottom:4px;letter-spacing:1px}
+.growth-card .gc-level{font-size:12px;color:#8caad2;font-weight:400;margin-bottom:2px;opacity:.8}
+.growth-card .gc-streak{font-size:11px;color:rgba(180,190,210,.5);letter-spacing:.5px}
+.growth-card .gc-stats{display:flex;gap:12px;padding:20px 28px}
+.growth-card .gc-stat{flex:1;background:rgba(200,210,225,.025);border-radius:14px;padding:16px 8px;text-align:center;border:1px solid rgba(200,210,225,.05)}
+.growth-card .gc-stat .gv{font-size:28px;font-weight:700;color:#c8d2e0;line-height:1}
+.growth-card .gc-stat .gl{font-size:10px;color:rgba(180,190,210,.4);margin-top:5px;letter-spacing:1.5px;text-transform:uppercase}
+.growth-card .gc-skills{display:flex;flex-wrap:wrap;gap:6px;padding:0 28px 12px;justify-content:center}
+.growth-card .gc-skill{padding:5px 14px;border-radius:14px;font-size:11px;background:rgba(140,170,210,.06);color:rgba(180,200,220,.7);border:1px solid rgba(140,170,210,.1);letter-spacing:.5px}
+.growth-card .gc-quote{text-align:center;font-size:14px;color:rgba(180,190,210,.5);font-style:italic;padding:10px 28px;line-height:1.7;font-family:Georgia,"STSong","Songti SC",serif;letter-spacing:1px}
+.growth-card .gc-footer{text-align:center;padding:16px 28px 24px;border-top:1px solid rgba(200,210,225,.05)}
+.growth-card .gc-url{display:block;font-size:13px;color:#8caad2;font-weight:500;margin-bottom:4px;letter-spacing:.5px}
+.growth-card .gc-brand{font-size:10px;color:rgba(180,190,210,.35);letter-spacing:2px}
+.growth-actions{display:flex;gap:8px;justify-content:center;margin-top:12px}
+
+/* Master quote */
+.quote-card{
+  background:linear-gradient(135deg,rgba(140,170,210,.06),rgba(140,170,210,.01));border:1px solid rgba(140,170,210,.12);
+  border-radius:var(--radius);padding:14px 16px;margin-bottom:12px;text-align:center;
+}
+.quote-card .quote-text{font-size:16px;letter-spacing:.2px;font-weight:600;color:#bcc8d8;font-style:italic;line-height:1.5;margin-bottom:4px;letter-spacing:.5px}
+.quote-card .quote-author{font-size:11px;color:rgba(180,190,210,.4)}
+
+/* Master analysis path */
+.path-card{
+  background:linear-gradient(135deg,#181829,#1a1f2a);border:1px solid rgba(75,159,232,.2);
+  border-radius:var(--radius);padding:16px;margin-bottom:14px;
+}
+.path-card .path-label{font-size:12px;color:var(--blue);font-weight:600;margin-bottom:10px;letter-spacing:1px}
+.path-card .path-body{font-size:13px;color:var(--text2);line-height:1.75;white-space:pre-wrap}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:3px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+</style>
+</head>
+<body>
+
+<!-- ============================================================
+ONBOARDING
+============================================================ -->
+<div id="screen-onboard" class="screen active">
+  <div class="onboard-header">
+    <span class="logo">◇</span>
+    <h1 id="ob-title">给我一个支点，我能撬动地球</h1>
+    <p id="ob-desc">4个问题，30秒，开始重塑自己</p>
+  </div>
+  <div class="step-dots" id="step-dots"><span class="step-dot done"></span><span class="step-dot"></span><span class="step-dot"></span><span class="step-dot"></span></div>
+  <div id="onboard-content"></div>
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-top:18px">
+    <button class="btn btn-ghost" id="ob-back" style="visibility:hidden"></button>
+    <span style="font-size:11px;color:var(--text3)" id="ob-step">1/4</span>
+    <button class="btn btn-primary" id="ob-next"></button>
+  </div>
+</div>
+
+<!-- ============================================================
+FIRST LEVER (guided)
+============================================================ -->
+<div id="screen-first" class="screen">
+  <div class="first-lever-header">
+    <span class="fl-icon">◇</span>
+    <h2>选择你的第一个杠杆</h2>
+    <p id="first-lever-desc">选一个你眼下最想搞定的事</p>
+  </div>
+  <div class="starter-cards" id="starter-cards"></div>
+  <div id="first-input-area" style="display:none">
+    <div class="guided-input">
+      <label id="first-input-label">描述一下具体内容</label>
+      <textarea id="first-input" rows="3" placeholder=""></textarea>
+    </div>
+    <button class="btn btn-primary btn-block" id="first-submit"></button>
+  </div>
+  <div id="first-result"></div>
+  <button class="btn btn-outline btn-block" id="first-enter" style="display:none;margin-top:12px">进入首页 →</button>
+  <button class="btn btn-ghost btn-block" id="first-skip" style="margin-top:24px"></button>
+</div>
+
+<!-- ============================================================
+HOME
+============================================================ -->
+<div id="screen-home" class="screen">
+  <div class="home-top">
+    <div class="greeting"><span id="gt">下午好</span><strong id="gn">重塑者</strong></div>
+    <div style="display:flex;align-items:center;gap:8px">
+      <div class="streak-badge" id="trial-badge" style="cursor:default;margin-right:2px"><span class="sf">🎁</span><span id="trial-count">0/3</span></div><button class="music-toggle" id="music-toggle" title="轻音乐" onclick="toggleMusic()">🎵</button>
+      <div class="streak-badge"><span class="sf">🔥</span><span id="sc">0</span>天</div>
+    </div>
+  </div>
+
+  <div class="hero-quote">给我一个支点<span class="hq-highlight">，</span>我能撬动地球</div>
+n  <div class="buzijue-mini">
+<div style="text-align:center;padding:8px 0 4px"><span style="font-size:14px;font-weight:700;color:#f0a060;letter-spacing:2px">不字决</span></div><div style="text-align:center;font-size:10px;color:var(--text2);line-height:2.2;margin-bottom:6px">舍浮华 — 删繁就简，把精力留给真正重要的事<br>守本心 — 关闭噪音，外界纷扰心不亂<br>观自在 — 让思绪沉淀，回到当下这一刻<br>悟真谛 — 拨开迷雾，看见事物本来的样子</div>
+    <div class="bzj-toggle" onclick="var d=document.getElementById("bzj-body");d.style.display=d.style.display==="none"?"block":"none"">
+      <span class="bzj-name" id="bzj-name-text2"></span><span class="bzj-hint">舍浮华 · 守本心 · 观自在 · 悟真谛</span><span class="bzj-arrow">▼</span>
+    </div>
+    <div class="bzj-body" id="bzj-body" style="display:none">
+      <div class="bzj-line"><b>舍浮华</b> — 删掉可做可不做的事，把精力留给真正重要</div>
+      <div class="bzj-line"><b>守本心</b> — 关掉推送退出群聊，外界嘈杂心不亂</div>
+      <div class="bzj-line"><b>观自在</b> — 让思绪飞一会儿，然后回到当下这一刻</div>
+      <div class="bzj-line"><b>悟真谛</b> — 拨开层层迷雾，看见事物本来的样子</div>
+    </div>
+  </div>
+
+
+  <div class="main-card">
+    <div class="mc-label" id="mc-label-text"></div><div class="mc-subtitle" id="mc-subtitle-text"></div><div class="mc-ai-model" id="mc-ai-model">🧠 DeepSeek Pro V4</div>
+    <div class="mc-levers" id="mc-levers"></div>
+	    <div id="free-uses-hint" style="text-align:center;font-size:14px;font-weight:700;color:#e2a83d;margin-bottom:12px;padding:12px 16px;background:linear-gradient(135deg,rgba(240,160,96,.12),rgba(240,160,96,.04));border:2px solid rgba(240,160,96,.25);border-radius:10px;letter-spacing:.5px">🎁 免费体验：0 / 3 次</div>
+    <div class="quick-asks" id="quick-asks"><span class="quick-ask" onclick="useQuickAsk(0)">为什么你总是想改变，却从未真正开始？</span><span class="quick-ask" onclick="useQuickAsk(1)">你还要用"还没准备好"骗自己多久？</span><span class="quick-ask" onclick="useQuickAsk(2)">你是真的在努力，还是表演努力？</span><span class="quick-ask" onclick="shuffleStaticAsks()">↻ 换一换</span></div>
+	    <div class="input-wrap">
+      <textarea id="home-input" rows="2" placeholder="说出来…AI帮你搞定。比如：帮我写一份周报，这周主要做了用户调研…"></textarea>
+      <div class="input-actions">
+        <button class="img-btn" id="img-btn" title="上传图片识别文字">📷</button>
+        <input type="file" id="img-file-input" accept="image/*" style="display:none" onchange="handleImageUpload(event)">
+      </div>
+    </div>
+    <div id="ocr-progress" style="display:none;margin-top:8px;font-size:11px;color:var(--teal);text-align:center"></div>
+    <div class="mc-bar">
+      <button class="btn btn-primary" id="home-submit">⚡ 撬动</button>
+    </div>
+    <div class="mc-hint">← 滑动选择杠杆 · 点击标签看示例</div>
+  </div>
+
+  <!-- 智慧箴言 -->
+  <div class="wisdom-motto" id="wisdom-motto">
+    <div class="wm-line">用变化的思维看自己，可以看到无限的自己</div>
+    <div class="wm-line">用发展的眼光看世界，可以看到勃勃生机</div>
+    <div class="wm-line">抓住事物的规律，才能与时俱进</div>
+  </div>
+
+  
+
+<!-- 智慧之门 -->
+  <div class="wisdom-gate" id="wisdom-gate">
+    <div class="wg-header">
+      <div class="wg-avatar" id="wg-avatar">🧠</div>
+      <div class="wg-info">
+        <div class="wg-author" id="wg-author">重塑者 · 思想窗口</div>
+        <div class="wg-title" id="wg-title-text">智慧之门</div>
+      </div>
+      <span class="wg-count" id="wg-count">5条</span>
+    </div>
+    <div class="wg-divider"></div>
+    <div class="wg-intro" id="wg-intro-text">— 我的思考总结，开放给每一位访客</div>
+    <div class="wg-list" id="wg-list"></div>
+  </div>
+
+  <!-- 智慧之门 - 详情弹窗 -->
+  <div class="wg-detail-overlay" id="wg-detail-overlay">
+    <div class="wg-detail-header">
+      <div class="wg-detail-back" onclick="closeWisdomDetail()">← 返回首页</div>
+      <div class="wg-detail-meta" id="wg-detail-meta"></div>
+    </div>
+    <div class="wg-detail-body" id="wg-detail-body"></div>
+  </div>
+
+  <!-- 快捷设置 -->
+  <div class="home-settings" id="home-settings">
+    <button class="hs-btn" onclick="toggleLang()">
+      <span class="hs-icon">🌐</span>
+      <span class="hs-label" id="hs-lang-label">EN/中文</span>
+    </button>
+    <button class="hs-btn" onclick="toggleTheme()">
+      <span class="hs-icon">🎨</span>
+      <span class="hs-label" id="hs-theme-label">Auto</span>
+    </button>
+  </div>
+
+  <div id="home-result"></div>
+
+  <div class="sec-title">📋 最近撬动<button class="btn-clear-history" onclick="clearHistory()" title="清空记录">🗑️</button></div>
+  <div class="history-list" id="recent-list"><div class="empty-state"><span class="ee">🔧</span><p>还没有记录<br>在上面说出你想搞定的事</p></div></div>
+
+<div class="icp-footer"><a href="http://beian.miit.gov.cn/" target="_blank" rel="noopener">浙ICP备2026040624号</a></div>
+	</div>
+	  <!-- ============================================================
+LEVER LIBRARY
+============================================================ -->
+<div id="screen-library" class="screen">
+  <div class="lib-top"><h2 id="lib-title"></h2><p id="lib-desc"></p></div>
+  <div id="lever-cats"></div>
+</div>
+
+<!-- ============================================================
+PROFILE
+============================================================ -->
+<div id="screen-profile" class="screen">
+  <div class="profile-top">
+    <div class="profile-avatar">◇</div>
+    <div class="profile-name" id="pname">重塑者</div>
+    <div class="profile-meta" id="pmeta"></div><div id="profile-goal" style="font-size:12px;color:#f0a060;font-style:italic;margin-top:4px;cursor:pointer" onclick="editGoal()"></div>
+  </div>
+  <!-- 润心明道 -->
+  <div class="window-card" id="rnmd-card" style="background:linear-gradient(135deg,#152018,#1a1f2a,#1a1520);border-color:rgba(52,211,153,.25)"></div>
+
+  <!-- 我的窗口 -->
+  <div class="window-card" id="window-card"></div>
+
+  <div class="stat-grid">
+    <div class="stat-card"><div class="sv" id="s-total">0</div><div class="sl" id="sl-total">修行次数</div></div>
+    <div class="stat-card"><div class="sv" id="s-avg">0x</div><div class="sl">平均倍率</div></div>
+    <div class="stat-card"><div class="sv" id="s-hours">0h</div><div class="sl" id="sl-hours">时光馈赠</div></div>
+    <div class="stat-card"><div class="sv" id="s-streak">0🔥</div><div class="sl" id="sl-streak">持守之日</div></div>
+  </div>
+
+  <div class="sec-title" id="monthly-report-title">📊 月度杠杆报告</div>
+  <div class="monthly-report" id="monthly-report"><div class="empty-state"><p>完成更多杠杆任务后<br>这里会生成月度报告</p></div></div>
+  <div class="sec-title" id="growth-title">🖼️ 成长记录图</div>
+  <div class="growth-img-wrap" id="growth-img-wrap">
+    <button class="btn btn-outline btn-block" id="gen-growth-btn" onclick="generateGrowthCard()">🎨 生成我的成长图</button>
+  </div>
+
+  <div class="sec-title" id="all-records-title">📋 全部记录</div>
+  <input class="search-input" id="history-search" placeholder="" id="history-search-ph" oninput="filterHistory()">
+  <div class="history-list" id="all-history"><div class="empty-state"><span class="ee">◈</span><p>还没有记录</p></div></div>
+  <button class="btn btn-outline btn-block" id="btn-reset" style="margin-top:14px;color:var(--text3)"></button>
+</div>
+
+<!-- ============================================================
+BOTTOM NAV
+============================================================ -->
+<nav class="bottom-nav" id="bottom-nav">
+  <div class="nav-item active" data-screen="screen-home"><span class="ni">〰</span><span id="nav-home-text">归心</span></div>
+  <div class="nav-item" data-screen="screen-library"><span class="ni">◎</span><span id="nav-lib-text">杠杆库</span></div>
+  <div class="nav-item" data-screen="screen-profile"><span class="ni">◉</span><span id="nav-me-text">自观</span></div>
+  
+</nav>
+
+<div id="toast-box"></div>
+
+<!-- ============================================================
+JAVASCRIPT
+============================================================ -->
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<script>
+// ============================================================
+// STATE
+// ============================================================
+const DEF = {
+  onboarded: false, firstDone: false,
+  profile: { name:'', profession:'', goal:'', aiLevel:'' },
+  trialStart: null, isPro: false, plan: null, celebrated:[], personalGoal:'',
+  history: [], leverProgress: {},
+  streak: { count:0, lastDate:null }
+};
+let S = JSON.parse(JSON.stringify(DEF));
+try{
+  const r=localStorage.getItem('lever_v4');
+  if(r){const old=JSON.parse(r);S={...DEF,...old};if(old.personalGoal===undefined)S.personalGoal='';}
+}catch(e){S=JSON.parse(JSON.stringify(DEF));}
+
+function save(){try{localStorage.setItem('lever_v4',JSON.stringify(S));}catch(e){}}
+
+// ============================================================
+// I18N — Internationalization (EN/CN)
+// ============================================================
+const I18N={
+  zh:{
+    appName:'支点',tagline:'AI时代成长伙伴',heroQuote:'万法归心，一念撬动乾坤',
+    welcomeBack:'灯一直亮着，等你回来。',keepGoing:'外面风大，进来坐。',youAreHere:'你回来了，真好。',waitingForYou:'不说话也没关系，我陪着你。',todayLever:'今天，你想放下什么？',
+    morning:'早上好',afternoon:'下午好',evening:'傍晚好',night:'夜深了',
+    newDay:'新的一天，',
+    todayFulcrum:'此刻，你准备好改变什么？',placeholder:'把心事说出来…AI帮你梳理。比如：帮我写一份周报，这周主要做了用户调研…',
+    leverIt:'⚡ 开始',leverLib:'问道之力',libDesc:'21根杠杆，5个维度，一颗心',home:'归心',library:'问道',profile:'自观',
+    recentLevers:'来时路',noRecords:'还没有开始修行',startHint:'把心中所想说出来',
+    copy:'复制',share:'分享',clear:'清除',
+    monthlyReport:'月度修行录',totalLevers:'修行次数',avgMult:'平均倍率',savedHours:'时光馈赠',streakDays:'持守之日',
+    allRecords:'来路',noData:'路刚开始',resetData:'重置数据',
+    shareTo:'分享到',wechatFriend:'微信好友',moments:'朋友圈',rednote:'小红书',copyText2:'复制文案',more:'更多',copyLink:'复制链接',cancel:'取消',
+    planMonthly:'月费',planLifetime:'永久',unlock:'解锁全部杠杆',
+    searchHistory:'搜索来时路…',
+    lightMode:'浅色模式',darkMode:'深色模式',autoMode:'随时间变化',
+    language:'语言',langCN:'中文',langEN:'English',
+    onStep1q:'你叫什么名字？',onStep1d:'让我知道怎么称呼你',onStep1ph:'你的名字或昵称',
+    onStep2q:'你的职业是什么？',onStep2d:'给你最精准的杠杆匹配',
+    onStep3q:'你最想在哪个方面突破？',onStep3d:'AI优先帮你撬动这个方向',
+    onStep4q:'你对AI的熟悉程度？',onStep4d:'从你舒适的位置开始',
+    onBack:'上一步',onNext:'下一步',onStart:'开始撬动',onSkip:'跳过，直接开始',
+    firstLeverTitle:'选择你的第一根杠杆',firstLeverDesc:'此刻，你最想撬动什么？',
+    starter1:'帮我写周报/邮件',starter1d:'AI帮你快速整理文字内容',
+    starter2:'帮我分析一个决定',starter2d:'你纠结的事，AI帮你拆清楚',
+    starter3:'帮我准备一次汇报',starter3d:'散乱的信息 → 结构清晰的表达',
+    starter4:'帮我想通一个问题',starter4d:'用逆向思维，从另一个角度看',
+    enterHome:'进入归心',
+    masterView:'牛人视角',masterPath:'牛人分析路径',mechanism:'底层逻辑',vs:'普通人 vs 大师',
+    leverMult:'杠杆倍率',timeSave:'节省时间',daysStreak:'连续天数',
+    trialExpired:'你的杠杆，要继续吗？',
+    payNow:'立即支付',thinkLater:'再想想',
+    voiceHint:'← 滑动选择杠杆',
+    wisdomGateTitle:'智慧之门',wisdomGateIntro:'— 我把对世界的理解写在这里，开放给每一位到访者',wisdomGateCount:'{count}条',wisdomGateAuthor:'思想窗口',wisdomGateEnter:'展开阅读',wisdomGateCreator:'创作者思想',wisdomGateFrom:'来自',wisdomGateBack:'← 返回首页',wisdomMotto1:'用变化的思维看自己，可以看到无限的自己',wisdomMotto2:'用发展的眼光看世界，可以看到勃勃生机',wisdomMotto3:'抓住事物的规律，才能与时俱进',welcomeHome:'这扇门永远为你开着',restHere:'累了就歇一歇，这里很安全',youMatter:'你的存在本身，就是意义',gentleReminder:'不必完美，做真实的自己就好',lightOn:'无论多晚，这里总有一盏灯',safeSpace:'卸下所有伪装，你只需要是你',mcSubtitle:'每一次撬动，都是对自己的温柔革命',bzjTitle:'不字决',bzjHint:'舍浮华 · 守本心 · 观自在 · 悟真谛',growthTitle:'成长记录图',genGrowthBtn:'生成我的成长图',allRecordsTitle:'全部记录',greetingPrefix:'归人'
+  },
+  en:{
+    appName:'Fulcrum',tagline:'AI Era Growth Companion',heroQuote:'Return to the heart, and a single thought moves the universe.',
+    welcomeBack:'Welcome home',keepGoing:'Keep going today',youAreHere:'You\'re here',waitingForYou:'Been waiting for you',todayLever:'What will you leverage today?',
+    morning:'Good morning',afternoon:'Good afternoon',evening:'Good evening',night:'Late night',
+    newDay:'A new day, ',
+    todayFulcrum:'What are you ready to change, right now?',placeholder:'Speak your heart… AI will help you find clarity. e.g.: Write me a weekly report summarizing user research…',
+    leverIt:'⚡ Begin',leverLib:'The Way of Leverage',libDesc:'21 levers, 5 dimensions, 1 heart',home:'Home',library:'The Way',profile:'Soul',
+    recentLevers:'The Path Behind',noRecords:'Your journey awaits',startHint:'Speak what is in your heart',
+    copy:'Copy',share:'Share',clear:'Clear',
+    monthlyReport:'Monthly Practice Journal',totalLevers:'Practices',avgMult:'Avg Multiplier',savedHours:'Time Gifted Back',streakDays:'Days Held',
+    allRecords:'The Journey',noData:'The road begins',resetData:'Reset All Data',
+    shareTo:'Share to',wechatFriend:'WeChat',moments:'Moments',rednote:'RED',copyText2:'Copy Text',more:'More',copyLink:'Copy Link',cancel:'Cancel',
+    planMonthly:'Monthly',planLifetime:'Lifetime',unlock:'Unlock All Levers',
+    searchHistory:'Search your journey…',
+    lightMode:'Light',darkMode:'Dark',autoMode:'Auto',
+    language:'Language',langCN:'中文',langEN:'English',
+    onStep1q:'What\'s your name?',onStep1d:'So I know how to address you',onStep1ph:'Your name or nickname',
+    onStep2q:'What do you do?',onStep2d:'For the most precise leverage matching',
+    onStep3q:'What do you want to improve most?',onStep3d:'AI will prioritize this area for you',
+    onStep4q:'How familiar are you with AI?',onStep4d:'Starting from where you\'re comfortable',
+    onBack:'Back',onNext:'Next',onStart:'Start Leveraging',onSkip:'Skip for now',
+    firstLeverTitle:'Choose Your First Lever',firstLeverDesc:'What calls to you, right now?',
+    starter1:'Write a report/email',starter1d:'AI helps organize your content quickly',
+    starter2:'Analyze a decision',starter2d:'AI breaks down what you\'re torn about',
+    starter3:'Prepare a presentation',starter3d:'Scattered thoughts → clear structure',
+    starter4:'Think through a problem',starter4d:'Use inversion to see from another angle',
+    enterHome:'Enter Sanctuary',
+    masterView:'Master\'s Perspective',masterPath:'Master\'s Analysis Path',mechanism:'Core Mechanism',vs:'Ordinary vs Master',
+    leverMult:'Leverage Multiplier',timeSave:'Time Saved',daysStreak:'Day Streak',
+    trialExpired:'Your leverage journey continues?',
+    payNow:'Pay Now',thinkLater:'Maybe Later',
+    voiceHint:'← Swipe to select lever',
+    wisdomGateTitle:'Wisdom Gate',wisdomGateIntro:'— My understanding of the world, open to every visitor',wisdomGateCount:'{count} items',wisdomGateAuthor:'Thought Window',wisdomGateEnter:'Expand',wisdomGateCreator:'Creator Thoughts',wisdomGateFrom:'From',wisdomGateBack:'← Back to home',wisdomMotto1:'See yourself with a changing mindset, and you will see infinite versions of yourself',wisdomMotto2:'See the world with evolving eyes, and you will see vibrant vitality',wisdomMotto3:'Grasp the patterns of things, and you will move with the times',welcomeHome:'This door is always open for you',restHere:'Rest here. You are safe',youMatter:'Your existence alone is meaningful',gentleReminder:'You do not need to be perfect. Just be real',lightOn:'No matter how late, a light is always on',safeSpace:'Take off your armor. You only need to be you',mcSubtitle:'Every lever is a gentle revolution within yourself.',bzjTitle:'The Art of No',bzjHint:'Shed Excess · Guard Core · See Within · Grasp Truth',growthTitle:'Growth Snapshot',genGrowthBtn:'Generate My Growth Card',allRecordsTitle:'All Records',greetingPrefix:'Seeker'
+  }
+};
+
+// Detect language
+let LANG = localStorage.getItem('lever_lang') || (navigator.language.startsWith('zh') ? 'zh' : 'en');
+function t(key){return (I18N[LANG] && I18N[LANG][key]) || I18N['zh'][key] || key;}
+function setLang(lang){LANG=lang;localStorage.setItem('lever_lang',lang);location.reload();}
+
+// ============================================================
+// DOM
+// ============================================================
+const $ = s=>document.querySelector(s), $$ = s=>document.querySelectorAll(s);
+const screens = ['onboard','first','home','library','profile'].reduce((o,k)=>(o[k]=$('#screen-'+k),o),{});
+
+function show(name){
+  Object.values(screens).forEach(s=>s.classList.remove('active'));
+  screens[name].classList.add('active');
+  $$('.nav-item').forEach(n=>n.classList.toggle('active',n.dataset.screen==='screen-'+name));
+}
+$$('.nav-item').forEach(item=>{
+  item.addEventListener('click',()=>{
+    const n=item.dataset.screen.replace('screen-','');
+    show(n);if(n==='library')renderLib();if(n==='profile')renderProfile();if(n==='home')renderHome();
+  });
+});
+
+function toast(m){
+  const e=document.createElement('div');e.className='toast';e.textContent=m;
+  $('#toast-box').appendChild(e);setTimeout(()=>e.remove(),2400);
+}
+
+// ============================================================
+// STREAK
+// ============================================================
+function updateStreak(){
+  const t=new Date().toISOString().slice(0,10);
+  if(S.streak.lastDate===t)return;
+  const y=new Date(Date.now()-864e5).toISOString().slice(0,10);
+  S.streak.count=(S.streak.lastDate===y)?S.streak.count+1:1;
+  S.streak.lastDate=t;save();
+}
+
+const MILESTONES={
+  streak:[7,14,21,30,60,100,180,365],
+  total:[5,10,20,50,100,200,500],
+  category:[3,5,10,15]
+};
+
+// Achievement / Badge System
+const ACHIEVEMENTS = [
+  {id:'first_lever', icon:'⚡', zh:'第一次撬动', en:'First Lever', zh_desc:'使用你的第一根杠杆', en_desc:'Used your first lever', check:function(s){return s.history.length>=1}},
+  {id:'power5', icon:'🔥', zh:'撬动5次', en:'5 Levers', zh_desc:'累计使用5根杠杆', en_desc:'Used 5 levers total', check:function(s){return s.history.length>=5}},
+  {id:'power20', icon:'💎', zh:'撬动20次', en:'20 Levers', zh_desc:'累计使用20根杠杆', en_desc:'Used 20 levers total', check:function(s){return s.history.length>=20}},
+  {id:'streak3', icon:'🌟', zh:'连续3天', en:'3-Day Streak', zh_desc:'连续3天使用杠杆', en_desc:'3-day streak', check:function(s){return s.streak.count>=3}},
+  {id:'streak7', icon:'🏆', zh:'连续7天', en:'7-Day Streak', zh_desc:'连续7天使用杠杆', en_desc:'7-day streak', check:function(s){return s.streak.count>=7}},
+  {id:'mult50', icon:'🚀', zh:'50倍杠杆', en:'50x Multiplier', zh_desc:'单次杠杆达到50倍', en_desc:'Single lever hit 50x', check:function(s){return s.history.some(function(h){return h.multiplier>=50})}},
+  {id:'save10h', icon:'⏳', zh:'节省10小时', en:'10 Hours Saved', zh_desc:'累计节省10小时', en_desc:'Saved 10 hours total', check:function(s){var t=s.history.reduce(function(a,h){return a+(h.timeSaved||0)},0);return t>=600}},
+  {id:'explorer', icon:'🧭', zh:'杠杆探索者', en:'Lever Explorer', zh_desc:'使用过5种不同的杠杆', en_desc:'Used 5 different lever types', check:function(s){var types={};s.history.forEach(function(h){types[h.leverType]=1});return Object.keys(types).length>=5}},
+];
+
+function checkAchievements(){
+  if(!S.achievements) S.achievements = [];
+  var newlyUnlocked = [];
+  ACHIEVEMENTS.forEach(function(a){
+    if(S.achievements.indexOf(a.id)>=0) return;
+    if(a.check(S)){
+      S.achievements.push(a.id);
+      newlyUnlocked.push(a);
+    }
+  });
+  if(newlyUnlocked.length > 0){
+    save();
+    newlyUnlocked.forEach(function(a){
+      var msg = (LANG==='en'?a.en:a.zh) + ' — ' + (LANG==='en'?a.en_desc:a.zh_desc);
+      showCelebration(a.icon, LANG==='en'?a.en:a.zh, msg, '');
+    });
+  }
+}
+
+function checkMilestones(){
+  const total=S.history.length;
+  const streak=S.streak.count;
+
+  // Streak milestone
+  if(MILESTONES.streak.includes(streak)&&!S.celebrated?.includes('streak_'+streak)){
+    const msgs={
+      7:{emoji:'🔥',title:LANG==='en'?'7-Day Streak!':'连续7天！',msg:LANG==='en'?'A week of daily growth. This is how habits are built.':'一周了。习惯就是这样长出来的。',detail:LANG==='en'?'Research shows: 7 days is when a new behavior starts to feel natural. You\'re past the hardest part.':'研究表明：7天是大脑开始接受一个新行为的节点。你已经过了最难的阶段。'},
+      14:{emoji:'⚡',title:LANG==='en'?'14 Days!':'两周了！',msg:LANG==='en'?'Two weeks of consistent growth. You\'re not the same person you were 14 days ago.':'每天都在变强一点点。你跟14天前已经不是同一个人了。'},
+      21:{emoji:'💪',title:LANG==='en'?'21 Days!':'21天！',msg:LANG==='en'?'They say it takes 21 days to form a habit. You just proved you can do it.':'传说21天养成一个习惯——你刚才证明了你可以。'},
+      30:{emoji:'🌟',title:LANG==='en'?'30-Day Streak!':'连续30天！',msg:LANG==='en'?'A whole month. This isn\'t a phase — it\'s who you are now.':'整整一个月。这不是一时兴起——这就是现在的你。'},
+      60:{emoji:'🏆',title:LANG==='en'?'60 Days!':'60天！',msg:LANG==='en'?'Two months of showing up. You\'re in the top 1% of consistency.':'两个月的坚持。你在持续力上已经是前1%的人了。'},
+      100:{emoji:'👑',title:LANG==='en'?'100 Days!':'100天！',msg:LANG==='en'?'A century of days. This is extraordinary.':'百日筑基。这不是普通人的节奏——这是觉醒者的节奏。'},
+    };
+    const m=msgs[streak];if(m){showCelebration(m.emoji,m.title,m.msg,m.detail);if(!S.celebrated)S.celebrated=[];S.celebrated.push('streak_'+streak);save();return;}
+  }
+
+  // Total milestone
+  if(MILESTONES.total.includes(total)&&!S.celebrated?.includes('total_'+total)){
+    const msgs={
+      5:{emoji:'🌱',title:LANG==='en'?'5 Levers Used!':'撬动5次！',msg:LANG==='en'?'You\'ve started. Most people never do.':'你已经开始了——大多数人永远停留在"想"。',detail:LANG==='en'?'Each lever is a step forward. 5 steps is a real beginning.':'每一次撬动都是一步。5步——这是一个真正的开始。'},
+      10:{emoji:'🌿',title:LANG==='en'?'10 Levers!':'撬动10次！',msg:LANG==='en'?'Double digits. You\'re building momentum.':'你已经不是新手了。动能在积累。'},
+      20:{emoji:'🌳',title:LANG==='en'?'20 Levers!':'撬动20次！',msg:LANG==='en'?'You\'ve leveraged AI 20 times. That\'s 20 things done that would have taken much longer.':'你用AI撬动了20件事——20件原本要花更多时间的事。'},
+      50:{emoji:'🎯',title:LANG==='en'?'50 Levers!':'50次！',msg:LANG==='en'?'Half a hundred. AI is now part of how you work.':'半个百。AI已经是你工作方式的一部分了。'},
+      100:{emoji:'🚀',title:LANG==='en'?'100 Levers!':'100次！',msg:LANG==='en'?'A hundred leverage moments. You\'ve saved days of your life.':'一百次杠杆。你省下了好几天的时间。这些时间是你赚回来的生命。'},
+    };
+    const m=msgs[total];if(m){showCelebration(m.emoji,m.title,m.msg,m.detail);if(!S.celebrated)S.celebrated=[];S.celebrated.push('total_'+total);save();return;}
+  }
+}
+
+function showCelebration(emoji,title,msg,detail){
+  const ov=document.createElement('div');ov.className='celebrate-overlay';ov.id='celebrate-overlay';
+  ov.innerHTML=`
+    <div class="celebrate-card">
+      <span class="ce-emoji">${emoji}</span>
+      <div class="ce-title">${title}</div>
+      <div class="ce-msg">${msg}</div>
+      ${detail?`<div class="ce-detail">${detail}</div>`:''}
+      <button class="ce-btn" onclick="closeCelebration()">${LANG==='en'?'Keep Going! 🚀':'继续撬动！🚀'}</button>
+    </div>`;
+  document.body.appendChild(ov);
+  // Confetti particles
+  spawnConfetti();
+}
+function closeCelebration(){const o=$('#celebrate-overlay');if(o)o.remove();}
+function spawnConfetti(){
+  const emojis=['✨','🌟','💫','⭐','🔥','💪','🎉','🎊','💎','🔧'];
+  for(let i=0;i<30;i++){
+    setTimeout(()=>{
+      const p=document.createElement('span');p.className='ce-particle';
+      p.textContent=emojis[Math.floor(Math.random()*emojis.length)];
+      p.style.left=Math.random()*100+'%';p.style.top=-(Math.random()*100)+'px';
+      p.style.animationDuration=(1.5+Math.random()*2)+'s';
+      document.body.appendChild(p);
+      setTimeout(()=>p.remove(),3000);
+    },i*60);
+  }
+}
+
+// Check milestones after each lever
+function afterLever(){
+  checkMilestones();
+  checkTrial();
+}
+
+// ============================================================
+// ONBOARDING
+// ============================================================
+const ONBOARD_INTRO=[LANG==='en'?'Hi there 👋':'嗨 👋',LANG==='en'?"I'm Fulcrum, your AI growth partner.":'我是支点，你的AI成长伙伴。',LANG==='en'?"Let me get to know you — 3 quick questions, then we start.":'3个快问快答，然后我们开始。'];
+
+const STEPS=[
+  {q:LANG==='en'?'What should I call you?':'怎么称呼你？',sub:LANG==='en'?'Your name or nickname':'你的名字或昵称',t:'input',k:'name',ph:LANG==='en'?'Your name':'你的名字'},
+  {q:LANG==='en'?'What do you do, {name}?':'{name}，你是做什么的？',sub:LANG==='en'?'Pick the closest match':'选一个最接近的',t:'options',k:'profession',opts:[
+    {i:'💼',l:'产品经理'},{i:'💻',l:'程序员/开发'},{i:'🎨',l:'设计师'},{i:'📊',l:'运营/市场'},
+    {i:'💰',l:'销售/商务'},{i:'🏢',l:'行政/管理'},{i:'📚',l:'教师/培训'},{i:'🎓',l:'学生'},
+    {i:'🏥',l:'医生/医疗'},{i:'⚖️',l:'律师/法务'},{i:'💰',l:'金融/投资'},{i:'🔧',l:'其他'}
+  ]},
+  {q:LANG==='en'?'What do you want to improve?':'你最想提升什么？',sub:LANG==='en'?"I'll prioritize this for you":'我会优先帮你撬动这个方向',t:'combo',k:'goal',k2:'aiLevel',opts:[
+    {i:'⚡',l:LANG==='en'?'Work efficiency':'工作效率翻倍',goal:'工作效率翻倍'},
+    {i:'🧠',l:LANG==='en'?'Deep thinking':'思维深度提升',goal:'思维深度提升'},
+    {i:'💬',l:LANG==='en'?'Communication':'表达能力增强',goal:'表达能力增强'},
+    {i:'🎯',l:LANG==='en'?'Better decisions':'做出更好决策',goal:'做出更好决策'}
+  ],aiOpts:[
+    {i:'🌱',l:LANG==='en'?'New to AI':'完全新手',v:'完全新手'},
+    {i:'🌿',l:LANG==='en'?'Used a few times':'用过几次',v:'用过几次'},
+    {i:'🌳',l:LANG==='en'?'Use it daily':'比较熟练',v:'比较熟练'}
+  ]}
+];
+let obStep=0, obData={name:'',profession:'',goal:'',aiLevel:''};
+
+function renderOb(){
+  document.getElementById('ob-title').textContent = LANG==='en'?'Give me a lever and I shall move the earth':'给我一个支点，我能撬动地球';
+  document.getElementById('ob-desc').textContent = LANG==='en'?'4 questions, 30 seconds. Let us begin.':'4个问题，30秒，开始重塑自己';
+  var obb = document.getElementById('ob-back');
+  if(obb) obb.textContent = '← ' + t('onBack');
+  var obn = document.getElementById('ob-next');
+  if(obn) obn.textContent = obStep===STEPS.length-1 ? (LANG==='en'?'Let\'s go! 🚀':'开始！🚀') : (t('onNext')+' →');
+  const s=STEPS[obStep];
+  const dots=$$('#step-dots .step-dot');dots.forEach((d,i)=>d.classList.toggle('done',i<=obStep));
+  $('#ob-step').textContent=(obStep+1)+'/'+STEPS.length;
+  $('#ob-back').style.visibility=obStep===0?'hidden':'visible';
+  $('#ob-next').textContent=obStep===STEPS.length-1?(LANG==='en'?'Let\'s go! 🚀':'开始！🚀'):(t('onNext')+' →');
+
+  let q=s.q;if(q.includes('{name}'))q=q.replace('{name}',obData.name||(LANG==='en'?'friend':'朋友'));
+
+  let h=`<div style="text-align:center;margin-bottom:8px"><span style="font-size:40px;display:block;margin-bottom:8px">${obStep===0?'👋':obStep===1?'💼':'🎯'}</span></div>`;
+  h+=`<div class="question-label">${q}</div><div class="question-desc">${s.sub}</div>`;
+
+  if(s.t==='input'){
+    h+=`<div class="input-row"><input id="ob-inp" placeholder="${s.ph}" value="${escapeH(obData[s.k])}" autocomplete="off"></div>`;
+  }else if(s.t==='options'){
+    h+='<div class="option-grid">';
+    s.opts.forEach(o=>{const sel=obData[s.k]===o.l?' selected':'';h+=`<button class="option-btn${sel}" data-v="${o.l}"><span class="oi">${o.i}</span>${o.l}</button>`;});
+    h+='</div>';
+  }else if(s.t==='combo'){
+    // Goal selection
+    h+='<div class="option-grid" style="margin-bottom:14px">';
+    s.opts.forEach(o=>{const sel=obData.goal===o.goal?' selected':'';h+=`<button class="option-btn${sel}" data-v="${o.goal}" data-type="goal"><span class="oi">${o.i}</span>${o.l}</button>`;});
+    h+='</div>';
+    // AI level
+    h+=`<div style="font-size:12px;color:var(--text3);margin-bottom:8px;text-align:center">${LANG==='en'?'Your AI comfort level:':'你对AI的熟悉程度：'}</div>`;
+    h+='<div style="display:flex;gap:8px">';
+    s.aiOpts.forEach(o=>{const sel=obData.aiLevel===o.v?' selected':'';h+=`<button class="option-btn${sel}" data-v="${o.v}" data-type="ai" style="flex:1;justify-content:center;text-align:center;flex-direction:column;gap:4px"><span class="oi" style="font-size:24px">${o.i}</span>${o.l}</button>`;});
+    h+='</div>';
+  }
+
+  h+='</div>';
+  // Intro text on first step
+  if(obStep===0){
+    h=`<div style="text-align:center;font-size:13px;color:var(--text2);margin-bottom:20px;line-height:1.7">${ONBOARD_INTRO.join('<br>')}</div>`+h;
+  }
+
+  $('#onboard-content').innerHTML=h;
+
+  // Bind option clicks
+  $$('.option-btn').forEach(b=>b.addEventListener('click',()=>{
+    const type=b.dataset.type||'default';
+    if(type==='goal'){b.parentElement.querySelectorAll('[data-type="goal"]').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');obData.goal=b.dataset.v;}
+    else if(type==='ai'){b.parentElement.querySelectorAll('[data-type="ai"]').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');obData.aiLevel=b.dataset.v;}
+    else{b.parentElement.querySelectorAll('.option-btn').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');obData[s.k]=b.dataset.v;}
+  }));
+  const inp=$('#ob-inp');if(inp){
+    inp.addEventListener('input',()=>{obData[s.k]=inp.value;});
+    inp.addEventListener('keydown',e=>{if(e.key==='Enter')nextOb();});
+    setTimeout(()=>inp.focus(),300);
+  }
+}
+
+function nextOb(){
+  const s=STEPS[obStep];
+  let valid=true;
+  if(s.t==='input')valid=!!(obData[s.k]&&obData[s.k].trim());
+  else if(s.t==='options')valid=!!obData[s.k];
+  else if(s.t==='combo')valid=!!(obData.goal&&obData.aiLevel);
+  if(!valid){toast(LANG==='en'?'Please answer first':'请先回答');return;}
+  if(obStep<STEPS.length-1){obStep++;renderOb();}
+  else{
+    if(s.t==='combo'){obData.profession=obData.profession||(LANG==='en'?'Professional':'其他');}
+    S.onboarded=true;S.profile={...obData};S.trialStart=new Date().toISOString();save();fetch("/api/register",{method:"POST"}).catch(function(){});
+    show('first');renderFirst();
+  }
+}
+$('#ob-next').addEventListener('click',nextOb);
+$('#ob-back').addEventListener('click',()=>{if(obStep>0){obStep--;renderOb();}});
+renderOb();
+
+// ============================================================
+// FIRST LEVER (guided)
+// ============================================================
+const STARTERS=[
+  {id:'ai-writing',icon:'',title:LANG==='en'?'Write a report/email':'帮我写周报/邮件',desc:LANG==='en'?'AI helps organize your content':'AI帮你快速整理文字内容',ph:LANG==='en'?'What did you do this week?':'说说你这一周做了什么…',label:LANG==='en'?'Describe what you did this week':'说说这周做了什么'},
+  {id:'ai-decision',icon:'',title:LANG==='en'?'Analyze a decision':'帮我分析一个决定',desc:LANG==='en'?'AI breaks down your dilemma':'你纠结的事，AI帮你拆清楚',ph:LANG==='en'?'Describe the choice you\'re torn about':'描述你正在纠结的那个选择…',label:LANG==='en'?'Describe your dilemma':'描述你纠结的选择'},
+  {id:'pyramid-expression',icon:'',title:LANG==='en'?'Prepare a presentation':'帮我准备一次汇报',desc:LANG==='en'?'Scattered thoughts → clear structure':'散乱的信息 → 结构清晰的表达',ph:LANG==='en'?'What do you need to present? Who\'s the audience?':'你要汇报什么？听众是谁？…',label:LANG==='en'?'Describe your presentation':'说说汇报的内容和听众'},
+  {id:'inversion-thinking',icon:'',title:LANG==='en'?'Think through a problem':'帮我想通一个问题',desc:LANG==='en'?'Use inversion to see from another angle':'用逆向思维，从另一个角度看',ph:LANG==='en'?'What\'s bothering you?':'什么事让你想不通？…',label:LANG==='en'?'Describe what\'s puzzling you':'描述让你困惑的事'}
+];
+let pickedStarter=null;
+
+function renderFirst(){
+  var fld = document.getElementById('first-lever-desc');
+  if(fld) fld.textContent = t('firstLeverDesc');
+  var fs = document.getElementById('first-submit');
+  if(fs) fs.textContent = '⚡ ' + t('onStart');
+  var fsk = document.getElementById('first-skip');
+  if(fsk) fsk.textContent = t('onSkip');
+  // Update header
+  const fh=document.querySelector('#screen-first .fl-icon');if(fh)fh.textContent='⚡';
+  const fh2=document.querySelector('#screen-first h2');if(fh2)fh2.textContent=t('firstLeverTitle');
+  const fh3=document.querySelector('#screen-first p');if(fh3)fh3.textContent=t('firstLeverDesc');
+  const skip=document.querySelector('#first-skip');if(skip)skip.textContent=t('onSkip');
+  const enter=document.querySelector('#first-enter');if(enter)enter.textContent=t('enterHome')+' →';
+
+  let h='';
+  STARTERS.forEach(s=>{
+    h+=`<div class="starter-card" data-id="${s.id}">
+      <span class="sc-icon">${s.icon}</span>
+      <div class="sc-info"><div class="sc-title">${s.title}</div><div class="sc-desc">${s.desc}</div></div>
+    </div>`;
+  });
+  $('#starter-cards').innerHTML=h;
+  $$('#starter-cards .starter-card').forEach(c=>c.addEventListener('click',()=>{
+    $$('#starter-cards .starter-card').forEach(x=>x.classList.remove('picked'));
+    c.classList.add('picked');pickedStarter=c.dataset.id;
+    const st=STARTERS.find(s=>s.id===pickedStarter);
+    $('#first-input-label').textContent=st.label;
+    $('#first-input').placeholder=st.ph;
+    $('#first-input-area').style.display='block';
+    $('#first-result').innerHTML='';
+    $('#first-enter').style.display='none';
+    setTimeout(()=>$('#first-input').focus(),200);
+  }));
+  $('#first-input-area').style.display='none';
+  $('#first-result').innerHTML='';
+  $('#first-enter').style.display='none';
+}
+
+$('#first-submit').addEventListener('click',async ()=>{
+  const inp=$('#first-input').value.trim();
+  if(!inp){toast('请描述一下你想搞定的事');return;}
+  if(!pickedStarter){toast('请先选择一个方向');return;}
+
+  $('#first-submit').disabled=true;
+  $('#first-submit').innerHTML='<span class="spinner"></span> 撬动中…';
+  $('#first-result').innerHTML='<div class="loading-block"><span class="spinner"></span>AI正在帮你…</div>';
+
+  try{
+    const res=await fetch('/api/leverage/stream',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({leverType:pickedStarter,userInput:inp,userContext:S.profile})
+    });
+    const d=await res.json();
+    if(!d.success){toast(LANG==='en'?'Something went wrong':'出错了，请重试');resetFirstBtn();return;}
+
+    const entry={id:'h_'+Date.now(),date:new Date().toISOString(),
+      leverType:d.leverType,leverName:d.leverName,leverIcon:d.leverIcon,
+      title:d.title,content:d.content,masterQuote:d.masterQuote||'',masterPath:d.masterPath||'',tips:d.tips,master:d.master||null,
+      inputPreview:d.inputPreview,multiplier:d.multiplier,timeSaved:d.timeSaved,followUp:d.followUp||''};
+    S.history.push(entry);
+    if(!S.leverProgress[d.leverType])S.leverProgress[d.leverType]={count:0,totalMult:0};
+    S.leverProgress[d.leverType].count++;
+    S.leverProgress[d.leverType].totalMult+=d.multiplier;
+    updateStreak();S.firstDone=true;save();
+    renderFirstResult(entry);afterLever();
+    $('#first-enter').style.display='block';
+    $('#first-submit').style.display='none';
+  }catch(e){toast(LANG==='en'?'Network error':'网络错误');resetFirstBtn();}
+});
+
+function resetFirstBtn(){$('#first-submit').disabled=false;$('#first-submit').innerHTML='⚡ '+t('onStart');}
+
+function renderMasterCard(m){
+  if(!m)return'';
+  return`<div class="master-card">
+    <div class="mc-head"><span class="mch-icon">🧠</span>牛人视角 · ${m.master}</div>
+    <div class="mc-title">${m.title}</div>
+    <div class="mc-insight">${m.insight}</div>
+    ${m.mechanism?`<div class="mc-mechanism"><div class="mcm-label">⚙️ ${t('mechanism')}</div>${escapeH(m.mechanism)}</div>`:''}
+    <div class="mc-contrast"><div class="mcc-label">${t('vs')}</div>${escapeH(m.contrast)}</div>
+  </div>`;
+}
+
+function renderFirstResult(e){
+  $('#first-result').innerHTML=`
+    ${e.masterQuote?`<div class="quote-card"><div class="quote-text">"${escapeH(e.masterQuote)}"</div><div class="quote-author">— ${e.master?.master||''}</div></div>`:''}
+    ${renderMasterCard(e.master)}
+    ${e.masterPath?`<div class="path-card"><div class="path-label">🧠 ${t('masterPath')}</div><div class="path-body">${escapeH(e.masterPath)}</div></div>`:''}
+    <div class="result-card" style="margin-top:0">
+      <div class="r-title">${e.title}</div>
+      <div class="r-body">${contentHTML(e.content)}</div>
+      ${e.tips?`<div class="r-tip">${e.tips}</div>`:''}
+      <div class="r-metrics">
+        <div class="r-metric"><div class="rmv">${e.multiplier}x</div><div class="rml">${t('leverMult')}</div></div>
+        <div class="r-metric"><div class="rmv">${e.timeSaved}min</div><div class="rml">${t('timeSave')}</div></div>
+        <div class="r-metric"><div class="rmv">${S.streak.count}🔥</div><div class="rml">${t('daysStreak')}</div></div>
+      </div>
+    </div>`;
+  $('#first-result').scrollIntoView({behavior:'smooth'});
+}
+
+$('#first-enter').addEventListener('click',()=>{show('home');renderHome();toast('🎉 你的第一根杠杆已经就绪');});
+$('#first-skip').addEventListener('click',()=>{S.firstDone=true;save();show('home');renderHome();toast(LANG==='en'?'Try a lever above to get started!':'在上面选一个杠杆开始体验吧！');});
+renderFirst();
+
+// ============================================================
+// HOME
+// ============================================================
+function renderHome(){
+  const p=S.profile,h=new Date().getHours();
+  const gh=h<6?t('night')+',':h<9?t('newDay'):h<12?t('morning')+',':h<14?t('afternoon')+',':h<18?t('afternoon')+',':h<21?t('evening')+',':t('night')+',';
+  const ww=[t('welcomeBack'),t('keepGoing'),t('youAreHere'),t('waitingForYou'),t('todayLever'),t('welcomeHome'),t('restHere'),t('youMatter'),t('gentleReminder'),t('lightOn'),t('safeSpace')];
+  $('#gt').textContent=gh+ww[Math.floor(Math.random()*ww.length)];
+  $('#gn').textContent=p.name||t('greetingPrefix');
+  $('#sc').textContent=S.streak.count;$('#trial-count').textContent=(S.isPro?'∞':Math.min(S.history.length,3)+'/3');if(S.isPro){$('#trial-badge').style.display='none';}
+  const hq=$('.hero-quote');if(hq)hq.innerHTML=LANG==='en'?t('heroQuote'):'万法归心<span class="hq-highlight">，</span>一念撬动乾坤';
+  const mcl=$('.mc-label');if(mcl)mcl.textContent=t('todayFulcrum');
+  const hint=$('.mc-hint');if(hint)hint.textContent=t('voiceHint');
+  const inp=$('#home-input');if(inp)inp.placeholder=t('placeholder');
+  const sb=$('#home-submit');if(sb)sb.textContent=t('leverIt');
+  applyTimeTheme();renderMcLevers();renderRecent();renderWisdomGate();checkTrial();initHomeSettings();updateMotto();shuffleStaticAsks();
+}
+
+function applyTimeTheme(){
+  const h=new Date().getHours();
+  const root=document.documentElement;
+  root.classList.remove('morning','afternoon','evening','night');
+  if(h>=6&&h<12)root.classList.add('morning');
+  else if(h>=12&&h<17)root.classList.add('afternoon');
+  else if(h>=17&&h<22)root.classList.add('evening');
+  else root.classList.add('night');
+}
+
+function renderMcLevers(){
+  const order=['ability','cognitive','express','action','emotion','macro','health'];
+  let html='';
+  order.forEach(cat=>{
+    const levers=Object.entries(LEVER_META).filter(([,m])=>m.cat===cat);
+    if(!levers.length)return;
+    html+=`<span class="mc-cat-sep">${CAT_META[cat].name.split(' ')[0]}</span>`;
+    levers.forEach(([id,m])=>{
+      html+=`<button class="mc-lever" data-id="${id}">${m.icon} ${m.name.length>5?m.name.slice(0,5):m.name}</button>`;
+    });
+  });
+  $('#mc-levers').innerHTML=html;
+
+  let sel=null;
+  $$('#mc-levers .mc-lever').forEach(b=>b.addEventListener('click',()=>{
+    $$('#mc-levers .mc-lever').forEach(x=>x.classList.remove('on'));
+    if(sel===b.dataset.id){sel=null;selectedLeverHome=null;clearLeverHint();}else{b.classList.add('on');sel=b.dataset.id;selectedLeverHome=b.dataset.id;showLeverHint(b.dataset.id);}
+    $('#home-input').focus();
+  }));
+}
+
+// Lever quick-start templates
+const LEVER_HINTS = {
+  'ai-writing':        {zh:'帮我写一份本周的工作周报，主要做了：1）用户需求调研 2）原型设计 3）...',en:'Write me a weekly report. Key tasks: 1) user research 2) prototype design 3) ...'},
+  'ai-analysis':       {zh:'帮我分析一下这个月的数据趋势，重点关注用户增长和留存',en:'Analyze this month\'s data trends, focusing on user growth and retention'},
+  'ai-decision':       {zh:'我纠结要不要辞职创业，帮我分析两个选择的利弊',en:'Help me decide between staying at my job vs starting a business'},
+  'inversion-thinking':{zh:'我想知道如何避免创业失败，请用逆向思维帮我分析',en:'Help me think about what would guarantee failure in my project, so I can avoid it'},
+  'pyramid-expression':{zh:'帮我准备一个产品发布会演讲，听众是投资人',en:'Help me prepare a product launch presentation for investors'},
+  'emotion-alchemy':   {zh:'我最近很焦虑，工作压力大，帮我转换一下情绪',en:'I have been feeling anxious about work pressure. Help me reframe this.'},
+  'stress-leverage':   {zh:'最近压力太大快崩溃了，帮我把它变成动力',en:'I am under extreme pressure. Help me turn it into fuel.'},
+  'ai-decision':       {zh:'我在两个工作机会之间犹豫，帮我分析一下',en:'Help me decide between two job offers'},
+  'habit-design':      {zh:'我想养成每天读书的习惯，帮我设计一个习惯系统',en:'Help me design a system to build a daily reading habit'},
+  'first-principles':  {zh:'用第一性原理帮我分析：为什么房价这么高？',en:'Using first principles: why are housing prices so high?'},
+  'systems-thinking':  {zh:'用系统思维帮我梳理我团队的效率问题',en:'Help me map out my team\'s efficiency issues using systems thinking'},
+  'occams-razor':      {zh:'帮我用奥卡姆剃刀简化这个复杂问题：...',en:'Help me simplify this complex problem using Occam\'s Razor'},
+  'question-leverage': {zh:'帮我设计3个好问题来重新理解我的困境',en:'Help me design 3 powerful questions to reframe my challenge'},
+};
+
+// Rotating quick-ask suggestions
+// 50 curated pain-points, rotating by time of day
+// 50 razor-sharp pain-point questions — cut to the bone
+var QUICK_ASKS_MORNING_ZH = [
+  '为什么你总是想改变，却从未真正开始？',
+  '你还要用"还没准备好"骗自己多久？',
+  '你每天忙的事，真的有价值吗？',
+  '为什么你学了那么多，生活一点没变？',
+  '你是真的在努力，还是只是在表演努力？',
+  '你为什么总是三分钟热度？',
+  '你的人生是在前进，还是在原地打转？',
+  '你的时间都去哪了？算过吗？',
+  '为什么比你晚入行的人已经超过了你？',
+  '你到底在害怕什么？说真话。',
+  '你的每一天，和昨天有区别吗？',
+  '你真的想过改变，还是只是想想而已？',
+  '如果今天是最后一天，你会后悔什么？',
+];
+var QUICK_ASKS_AFTERNOON_ZH = [
+  '为什么你月薪过万了还觉得穷？',
+  '你的收入，配得上你的年龄吗？',
+  '为什么你不敢提涨薪？是觉得自己不值吗？',
+  '你是在积累，还是在混日子？',
+  '如果明天被裁员，你拿什么养活自己？',
+  '为什么你总在"等机会"，而不是创造机会？',
+  '你的能力，放在市场上到底值多少钱？',
+  '为什么别人的副业比你主业赚得还多？',
+  '你有没有一个能让自己安身立命的本事？',
+  '你是在投资自己，还是在消费自己？',
+  '你现在的选择，5年后你会感谢还是后悔？',
+  '你是不是在用"稳定"掩饰"不敢冒险"？',
+];
+var QUICK_ASKS_EVENING_ZH = [
+  '你为什么总是在意别人怎么看你？',
+  '你是不是活成了别人期待的样子，而不是自己？',
+  '为什么你越努力，越焦虑？',
+  '你上一次真正快乐，是什么时候？',
+  '你是不是总在讨好别人，却从来不讨好自己？',
+  '你为什么不敢说"不"？',
+  '你是不是觉得自己不配成功？说真话。',
+  '为什么你总觉得自己不够好？谁给你打的分数？',
+  '你的焦虑，有多少是来自和别人比较？',
+  '你是不是在用忙来逃避真正重要的事？',
+  '你到底在向谁证明自己？值得吗？',
+  '你上一次为自己做决定，是什么时候？',
+];
+var QUICK_ASKS_NIGHT_ZH = [
+  '你到底想要什么样的人生？说清楚。',
+  '你现在的生活，是你选的，还是被推着走的？',
+  '你的人生还有多少年可以浪费？',
+  '30岁/40岁了，你还来得及吗？',
+  '为什么你不敢承认自己选错了？',
+  '你是不是一直在等一个"对的时间"？',
+  '你怕老吗？更怕老了还是一事无成？',
+  '你这辈子，最想做的那件事，为什么还没开始？',
+  '如果一切都不会改变，10年后你会在哪里？',
+  '你是在活着，还是只是在生存？',
+  '你有没有一件让自己骄傲的事？',
+  '你知道问题在哪，为什么就是不改？',
+  '你最怕什么？你又在躲什么？',
+];
+
+var QUICK_ASKS_MORNING_EN = [
+  'Why do you keep wanting to change, but never actually start?',
+  'How much longer will you lie to yourself with "I am not ready"?',
+  'Is what you do every day truly valuable?',
+  'Why has all your learning changed nothing in your life?',
+  'Are you really working hard, or just performing hard work?',
+  'Why do you quit everything after 3 days?',
+  'Is your life moving forward, or just in circles?',
+  'Where did all your time go? Have you actually counted?',
+  'Why are people who started after you now ahead of you?',
+  'What are you really afraid of? Be honest.',
+  'Is today any different from yesterday?',
+  'Do you actually want to change, or just like the idea of it?',
+  'If today were your last day, what would you regret?',
+];
+var QUICK_ASKS_AFTERNOON_EN = [
+  'Why do you still feel broke even with a decent salary?',
+  'Does your income match your age?',
+  'Why are you afraid to ask for a raise? Do you think you are not worth it?',
+  'Are you building experience, or just passing time?',
+  'If you got fired tomorrow, what would you live on?',
+  'Why are you always waiting for opportunities instead of making them?',
+  'What is your actual market value right now?',
+  'Why is someone else making more from their side hustle than your main job?',
+  'Do you have even one skill that makes you irreplaceable?',
+  'Are you investing in yourself, or just consuming?',
+  'Will you thank or regret the choices you are making today, 5 years from now?',
+  'Are you using stability as an excuse for not taking risks?',
+];
+var QUICK_ASKS_EVENING_EN = [
+  'Why do you care so much about what others think of you?',
+  'Are you living your life, or someone else\'s version of it?',
+  'Why does working harder make you more anxious?',
+  'When was the last time you were truly happy?',
+  'Are you always pleasing others, but never yourself?',
+  'Why can\'t you say no?',
+  'Do you feel like you don\'t deserve to succeed? Be honest.',
+  'Why do you always feel not good enough? Who set that bar?',
+  'How much of your anxiety comes from comparing yourself to others?',
+  'Are you using busyness to avoid what really matters?',
+  'Who are you trying to prove yourself to? Is it worth it?',
+  'When was the last time you made a decision for yourself?',
+];
+var QUICK_ASKS_NIGHT_EN = [
+  'What kind of life do you actually want? Be specific.',
+  'Is your life something you chose, or something that just happened to you?',
+  'How many more years can you afford to waste?',
+  'You are 30, 40, 50 — is it too late, or is that just another excuse?',
+  'Why can\'t you admit you made the wrong choice?',
+  'Are you still waiting for the perfect moment?',
+  'Are you afraid of getting old, or getting old with nothing to show?',
+  'What is the one thing you want most in life? Why have not you started?',
+  'If nothing changes, where will you be in 10 years?',
+  'Are you living, or merely surviving?',
+  'Can you name one thing you are truly proud of?',
+  'You already know what is wrong. Why do you refuse to change?',
+  'What are you most afraid of? What are you hiding from?',
+];
+
+function getQuickAsks(){
+  var h = new Date().getHours();
+  var list;
+  if (LANG==='en'){
+    if (h>=6&&h<12) list = QUICK_ASKS_MORNING_EN;
+    else if (h>=12&&h<17) list = QUICK_ASKS_AFTERNOON_EN;
+    else if (h>=17&&h<22) list = QUICK_ASKS_EVENING_EN;
+    else list = QUICK_ASKS_NIGHT_EN;
+  } else {
+    if (h>=6&&h<12) list = QUICK_ASKS_MORNING_ZH;
+    else if (h>=12&&h<17) list = QUICK_ASKS_AFTERNOON_ZH;
+    else if (h>=17&&h<22) list = QUICK_ASKS_EVENING_ZH;
+    else list = QUICK_ASKS_NIGHT_ZH;
+  }
+  return list;
+}
+
+function renderQuickAsks(){
+  var el = document.getElementById('quick-asks');
+  if(!el) return;
+  var list = getQuickAsks();
+  if(quickAskIndex >= list.length) quickAskIndex = 0;
+  var html = '<div style="font-size:10px;color:var(--text3);margin-bottom:4px;letter-spacing:1px">'+(LANG==='en'?'Tap a question to start':'点击问题直接提问')+'</div>';
+  for(var i=0;i<4;i++){
+    var idx = (quickAskIndex+i) % list.length;
+    html += '<span class="quick-ask" onclick="useQuickAsk('+idx+')">'+list[idx]+'</span>';
+  }
+  html += '<span class="quick-ask" onclick="shuffleQuickAsks()" style="background:rgba(160,180,210,.02);border-style:dashed">'+(LANG==='en'?'More':'换一换')+'</span>';
+  el.innerHTML = html;
+}
+var STATIC_ASKS_ZH = [
+  '为什么你总是想改变，却从未真正开始？','你还要用"还没准备好"骗自己多久？','你每天忙的事，真的有价值吗？',
+  '你是真的在努力，还是表演努力？','你为什么总是三分钟热度？','你的人生是在前进，还是在原地打转？',
+  '你的收入，配得上你的年龄吗？','如果明天被裁员，你拿什么养活自己？','为什么你不敢提涨薪？',
+  '你为什么总是在意别人怎么看你？','你是不是活成了别人期待的样子？','为什么你越努力越焦虑？',
+  '你上一次真正快乐是什么时候？','你是不是总在讨好别人？','你到底想要什么样的人生？',
+];
+var STATIC_ASKS_EN = [
+  'Why do you keep wanting to change, but never start?','How much longer will you lie to yourself?',
+  'Is what you do every day truly valuable?','Are you really working hard, or just performing?',
+  'Why do you quit everything after 3 days?','Is your life moving forward, or in circles?',
+  'Does your income match your age?','If you got fired tomorrow, what would you live on?',
+  'Why are you afraid to ask for a raise?','Why do you care so much what others think?',
+  'Are you living your life, or someone else version of it?','Why does working harder make you more anxious?',
+  'When was the last time you were truly happy?','Are you always pleasing others?','What kind of life do you actually want?',
+];
+
+function shuffleStaticAsks(){
+  var list = LANG==='en'?STATIC_ASKS_EN:STATIC_ASKS_ZH;
+  var el = document.getElementById('quick-asks');
+  if(!el) return;
+  var html = '';
+  var used = [];
+  for(var i=0;i<3;i++){
+    var idx; do{ idx = Math.floor(Math.random()*list.length); }while(used.indexOf(idx)>=0);
+    used.push(idx);
+    html += '<span class="quick-ask" onclick="fillQuickAsk('+idx+')">'+list[idx]+'</span>';
+  }
+  html += '<span class="quick-ask" onclick="shuffleStaticAsks()" style="background:rgba(160,180,210,.02);border-style:dashed">↻ '+(LANG==='en'?'More':'换一换')+'</span>';
+  el.innerHTML = html;
+}
+
+function fillQuickAsk(idx){
+  var list = LANG==='en'?STATIC_ASKS_EN:STATIC_ASKS_ZH;
+  document.getElementById('home-input').value = list[idx];
+  document.getElementById('home-input').focus();
+}
+function useQuickAsk(idx){
+  var list = getQuickAsks();
+  document.getElementById('home-input').value = list[idx];
+  document.getElementById('home-input').focus();
+}
+function shuffleQuickAsks(){
+  var list = getQuickAsks();
+  quickAskIndex = Math.floor(Math.random() * list.length);
+  renderQuickAsks();
+}
+function showLeverHint(leverId){
+  clearLeverHint();
+  var hint = LEVER_HINTS[leverId];
+  if(!hint) return;
+  var el = document.createElement('div');
+  el.id = 'lever-hint';
+  el.style.cssText = 'font-size:11px;color:var(--text3);margin-top:4px;padding:6px 8px;background:var(--accent);border-radius:6px;line-height:1.5;cursor:pointer;transition:all .2s';
+  el.textContent = (LANG==='en'?hint.en:hint.zh);
+  el.title = LANG==='en'?'Click to fill':'点击填入';
+  el.addEventListener('click',function(){
+    document.getElementById('home-input').value = (LANG==='en'?hint.en:hint.zh);
+    document.getElementById('home-input').focus();
+  });
+  var mc = document.querySelector('.mc-levers');
+  if(mc && mc.parentNode) mc.parentNode.insertBefore(el, mc.nextSibling);
+}
+
+function clearLeverHint(){
+  var el = document.getElementById('lever-hint');
+  if(el) el.remove();
+}
+
+function renderRecent(){
+  const list=$('#recent-list'),recent=S.history.slice(-5).reverse();
+  if(!recent.length){
+    var tips = LANG==='en'
+      ? ['Try saying: Write me a weekly report','Or: Help me analyze a tough decision','Or: Help me prepare a presentation']
+      : ['试试说：帮我写一份周报','或者：帮我分析一个纠结的决定','或者：帮我准备一次汇报'];
+    list.innerHTML='<div class="empty-state"><span class="ee">◇</span><p>还没有记录<br>在上面说出你想搞定的事</p><div style="font-size:11px;color:var(--text3);margin-top:10px;line-height:2">💡 '+tips[0]+'<br>💡 '+tips[1]+'<br>💡 '+tips[2]+'</div></div>';
+    return;
+  }
+  list.innerHTML=recent.map(h=>`
+    <div class="history-item" onclick="showResult('${h.id}')">
+      <span class="hi">${h.leverIcon||'🔧'}</span>
+      <div class="hc"><div class="hct">${h.title||h.inputPreview}</div><div class="hcd">${fmtDate(h.date)} · ${(LEVER_META[h.leverType]&&LEVER_META[h.leverType].name)||h.leverName}</div></div>
+      <span class="hm">${h.multiplier}x</span>
+    </div>`).join('');
+}
+
+// ============================================================
+// WISDOM GATE
+// ============================================================
+// 创作者思想 — 我自己的原创思考
+const CREATOR_THOUGHTS = [
+  {
+    id: 'ct1',
+    icon: '☯️',
+    title: LANG==='en'?'The Way of Balance':'天道平衡观',
+    excerpt: LANG==='en'?'Any knowledge used in the wrong context turns from medicine into poison. The ultimate secret of the Way: never either/or, but yin within yang.':'任何知识只要用错了场景，从良药变成了毒药。天道终极秘密：从来不是非此即彼，而是阴在阳之内，不在阳之对。',
+    content: LANG==='en'
+      ?`[ C O R E   T H E S I S ]
+
+Any knowledge, when applied to the wrong context,
+turns from medicine into poison.
+We lack a systematic view of Heavenly Balance,
+the fundamental laws of the Way.
+
+----------------------------------------------------
+
+[ F O U R   L A W S   O F   B A L A N C E ]
+
+1. Kindness x Boundaries
+   Without boundaries, kindness nourishes evil.
+   Yang (giving) and Yin (refusing) must coexist.
+   >> Give your kindness teeth.
+
+2. Empathy x Self
+   Without self, empathy becomes an emotional black hole.
+   Water (accepting) and Fire (guarding) should complement.
+   >> Give your empathy a bottom line.
+
+3. Strength x Gentleness
+   Without gentleness, strength becomes a blunt instrument.
+   Hardness (goals) and Softness (care) must work together.
+   >> Give your strength warmth.
+
+4. Insight x Tolerance
+   Without tolerance, insight becomes internal friction.
+   Light (seeing darkness) and Shadow (preserving innocence) are one.
+   >> Give your insight wisdom.
+
+----------------------------------------------------
+
+[ A C T I O N   G U I D E ]
+
+Your confusion comes not from too much knowledge,
+but from lacking a thread to string those pearls.
+Do not discard any knowledge,
+pair each piece with its counterpart.
+
+Hold the center. Apply dynamically.
+
+The ultimate secret: it has never been either/or.
+Yin exists within Yang, not opposite to it.
+
+Hold the Yin-Yang diagram in your heart,
+grip the balance scale in your hand,
+and become your own ferryman.`
+      :`【 核 心 论 点 】
+
+任何知识只要用错了场景，从良药变成毒药。
+我们缺少天道平衡观系统——天道的底层法则。
+
+━━━━━━━━━━━━━━━━━━━━
+
+【 四 大 平 衡 法 则 】
+
+1. 善良 × 边界
+   失去边界的善良 → 滋养恶的土壤
+   阳（付出、给予）与阴（保护、拒绝）必须共存
+   ▸ 结论：给善良装上牙齿——有牙齿的善良
+
+2. 共情 × 自我
+   失去自我的共情 → 情绪的黑洞
+   水（接纳情绪）与火（守护能量）本应相济
+   ▸ 结论：给共情划出底线——有底线的共情
+
+3. 强者 × 柔情
+   失去柔情的强者 → 孤独的钝器
+   刚（目标、进攻）与柔（关系、关怀）必须相融
+   ▸ 结论：给强者注入温度——有温度的强者
+
+4. 洞察 × 包容
+   失去包容的洞察 → 内耗的显微镜
+   明（看清黑暗）与暗（保留天真）本是一体
+   ▸ 结论：给洞察加上智慧——有智慧的天真
+
+━━━━━━━━━━━━━━━━━━━━
+
+【 行 动 指 引 】
+
+困惑和混乱不是知识堆得太多，
+而是缺少一根串起珍珠的线。
+不需要扔掉任何知识，
+给每一个知识配上他的搭档。
+
+执中而用，动态调整。
+
+天道终极秘密：从来不是非此即彼。
+阴在阳之内，不在阳之对。
+
+心中装着阴阳图，手里握着平衡尺，
+成为自己的摆渡人。`,
+    tag: LANG==='en'?'Original Philosophy':'原创哲学'
+  },
+  {
+    id: 'ct2',
+    icon: '🔍',
+    title: LANG==='en'?'Why You Haven\'t Succeeded — Diagnostic Framework':'一事无成诊断框架 · 六层透视',
+    excerpt: LANG==='en'?'Harvard + Stanford + Nature research: 6 layers, 30 root causes, and exactly which lever fixes each one. A complete diagnostic system.':'Harvard + Stanford + Nature 全球研究：六层透视×30个根因×对症杠杆。一套完整的自我诊断系统。',
+    content: LANG==='en'
+      ?`============================================
+  Why You Haven't Succeeded
+  A 6-Layer Diagnostic Framework
+============================================
+
+Based on global research from Harvard, Stanford, Nature, and APA
+
+============================================
+  Layer 1: Cognitive Paralysis
+  Overthinking, Under-acting
+============================================
+
+> Analysis Paralysis — Forever preparing, never launching
+> Perfectionism — Waiting to be "ready"; done beats perfect
+> Waiting for the right moment — It does not exist
+> 84% of people have NO written goals (Harvard MBA Study)
+> Choice overload — More options = less action
+
+Fix with: First Principles · Inversion · Occam's Razor
+
+============================================
+  Layer 2: Action Paralysis
+  Cannot start, cannot sustain
+============================================
+
+> Willpower dependency — Relying on motivation, not systems
+> No compounding — 1% x 365 days = 37x; most quit day 3
+> Multitasking illusion — Switching costs 40% efficiency
+> Fake busy — Tactical hustle masking strategic laziness
+> 80% of energy spent on things that do not matter
+
+Fix with: Habit Design · Deep Focus · Time Blocking · Pomodoro
+
+============================================
+  Layer 3: Emotional Traps
+  Fear of failure, fear of being seen failing
+============================================
+
+> Social evaluation fear — It is not failure you fear, but judgment
+> Impostor syndrome — Feeling like a fraud, unworthy of success
+> Learned helplessness — Fail > quit > fail more
+> Fixed mindset — "I cannot" vs "I cannot yet"
+> Comparison poisoning — Social media shows only highlights
+
+Fix with: Emotion Alchemy · Stress Leverage · Inversion
+
+============================================
+  Layer 4: Environmental Lock-in
+  Your circle is your ceiling
+============================================
+
+> Reference group trap — You = average of your 5 closest contacts
+> Information cocoon — Algorithms feed only what you like
+> Crab bucket — People around you pull you back down
+> Mentor absence — 100 hours alone < 10 minutes with a mentor
+> Education mismatch — Schools reward compliance, not creation
+
+Fix with: Multi-Disciplinary · Cross-Border · Systems Thinking
+
+============================================
+  Layer 5: Energy Depletion
+  Body and mind running on empty
+============================================
+
+> Sleep debt — Cognition drops to intoxication level
+> Decision fatigue — Every choice depletes willpower
+> Information overload — 100x more data than 50 years ago
+> Addiction design — Algorithms optimized against your weakness
+> Energy mismatch — Trivial tasks at peak energy, key work when tired
+
+Fix with: Energy Management · Morning Ritual · Evening Review
+
+============================================
+  Layer 6: Cognitive Blind Spots
+  You do not know what you do not know
+============================================
+
+> Survivorship bias — You see winners, not 99 who lost
+> Confirmation bias — Seeking only evidence that supports you
+> Dunning-Kruger effect — The less you know, the more confident
+> Planning fallacy — Systematically underestimating time needed
+> Loss aversion — Pain of losing $100 = joy of gaining $200
+
+Fix with: Probabilistic Thinking · Second-Order · Black Box Test
+
+============================================
+  Action Prescription: 6-Step Breakthrough
+============================================
+
+1. Write down ONE goal (not think, write)
+2. Break it into daily minimum viable actions
+3. Build a system (habits, not motivation)
+4. Change your circle (find people better than you)
+5. Give yourself 100 attempts (not just 1)
+6. Commit to 10 years (accept the first 30 days look like nothing)
+
+You do not need to fix all 6 layers at once.
+Pick one layer. Use one lever. Start now.
+
+============================================
+
+Sources: Harvard MBA Study · Stanford Optimal Ambition 2026 ·
+Nature Aspiration Dynamics · APA Perfectionism Report 2024 ·
+Journal of Personality and Social Psychology 2025`
+      :`━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  一事无成诊断框架 · 六层透视
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+基于 Harvard / Stanford / Nature / APA 全球研究大数据
+
+══════════════════════════════════
+  第一层：认知瘫痪 — 想太多，做太少
+══════════════════════════════════
+
+▸ 分析麻痹 — 永远在准备，从未出发
+▸ 完美主义 — 等"准备好"才开始，完美是完成的敌人
+▸ 等待时机 — 完美的时机不存在，只有现在
+▸ 84%的人没有书面目标（哈佛MBA研究）
+▸ 选择过载 — 选项越多，行动越少
+
+🔧 对症杠杆：第一性原理 · 逆向思维 · 奥卡姆剃刀
+
+══════════════════════════════════
+  第二层：行动瘫痪 — 开始不了，坚持不住
+══════════════════════════════════
+
+▸ 意志力依赖 — 靠动力驱动，不靠系统驱动
+▸ 没有复利 — 1%×365天=37倍，多数人第3天放弃
+▸ 多任务幻觉 — 切换损耗40%效率
+▸ 虚假忙碌 — 用战术勤奋掩盖战略懒惰
+▸ 80%的精力花在不重要的事上
+
+🔧 对症杠杆：习惯设计 · 深度专注 · 时间块管理 · 番茄工作法
+
+══════════════════════════════════
+  第三层：情绪陷阱 — 怕失败，更怕被看见
+══════════════════════════════════
+
+▸ 社会评价恐惧 — 怕的不是失败，是别人的眼光
+▸ 冒名顶替综合症 — 觉得自己是骗子，不配成功
+▸ 习得性无助 — 失败→放弃→更失败，恶性循环
+▸ 固定型思维 — "我不行" vs "我暂时还不行"
+▸ 比较中毒 — 社交媒体让你只看别人的高光时刻
+
+🔧 对症杠杆：情绪转换 · 压力杠杆 · 逆向思维 · 成长型思维
+
+══════════════════════════════════
+  第四层：环境锁定 — 圈层天花板
+══════════════════════════════════
+
+▸ 参考组陷阱 — 你的收入=最常接触5人的平均值
+▸ 信息茧房 — 算法只喂你爱看的
+▸ 螃蟹效应 — 周围人把你往下拉
+▸ 导师缺失 — 自学100小时不如高人指点10分钟
+▸ 教育错配 — 学校培养服从者而非创造者
+
+🔧 对症杠杆：多元思维 · 跨界思维 · 系统思维 · 绿灯思维
+
+══════════════════════════════════
+  第五层：能量耗散 — 身心透支
+══════════════════════════════════
+
+▸ 睡眠债 — 连续缺觉，认知等同醉酒
+▸ 决策疲劳 — 每做一个决定都在消耗意志力
+▸ 信息过载 — 每天摄入50年前的100倍信息量
+▸ 上瘾设计 — 算法针对你的弱点进行优化
+▸ 能量错配 — 清醒时做琐事，疲惫时做大事
+
+🔧 对症杠杆：能量管理 · 决策疲劳 · 晨间仪式 · 晚间复盘
+
+══════════════════════════════════
+  第六层：认知盲区 — 你不知道你不知道
+══════════════════════════════════
+
+▸ 幸存者偏差 — 只看到成功者，看不到99个失败者
+▸ 确认偏误 — 只寻找支持自己的证据
+▸ 达克效应 — 越不懂越自信
+▸ 规划谬误 — 系统性低估任务时间
+▸ 损失厌恶 — 失去100元的痛苦=得到200元的快乐
+
+🔧 对症杠杆：概率思维 · 二阶思维 · 系统思维 · 黑箱测试
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  行动处方：六步破局法
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. 写下一个目标（不是想，是写下来）
+2. 拆成每日最小可执行步骤
+3. 建立系统（不是靠动力，是靠习惯）
+4. 换一个圈子（找到比你强的人）
+5. 给自己100次试错额度（不是1次）
+6. 做够10年（接受前30天看起来什么都没发生）
+
+你不需要同时修好六层。
+选一层，用一根杠杆，现在开始。
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+数据来源：Harvard MBA Study · Stanford Optimal Ambition 2026 ·
+Nature Aspiration Dynamics · APA Perfectionism Report 2024 ·
+Journal of Personality and Social Psychology 2025`,
+    tag: LANG==='en'?'Diagnostic Framework':'诊断框架'
+  }
+];
+
+const WISDOM_DATA = [
+  {
+    id: 'w60',
+    icon: '🧠',
+    title: LANG==='en'?'60 Top Thinking Models':'60个顶级思维模型',
+    excerpt: LANG==='en'?'A curated arsenal of 60 cognitive weapons across 6 categories. Master them and see the world with crystal clarity.':'横跨6大类别，60个让你瞬间清醒的认知武器。掌握它们，用顶级思维看世界。',
+    content: LANG==='en'
+      ?`========================================
+  [Wealth Cognition] 16 Models
+========================================
+
+ 1. Compound Effect — Improve 1% daily, become 37x better in a year
+ 2. Pipeline Thinking — Build income systems, not just trade time for money
+ 3. Asset Mindset — Distinguish consumption from investment, buy assets
+ 4. Leverage — Amplify results using time, money and resources
+ 5. Scarcity — What is truly valuable is attention, not time
+ 6. Arbitrage — Discover and fill information gaps
+ 7. Cash Flow — Secure survival first, then pursue growth
+ 8. Value Anchoring — Income = average of your 5 closest contacts
+ 9. Cognition Tax — Paying for wealth beyond cognition is inevitable
+10. Opportunity Cost — Choosing A means giving up the benefit of B
+11. Risk Hedging — Never go all-in on a single income source
+12. Asset Allocation — Divide funds into 4 accounts
+13. Passive Income — Build systems that earn while you sleep
+14. 4P Thinking — Run yourself like a company
+15. Lean Startup — Validate business models with minimum cost
+16. Tax Wisdom — Legal tax planning is an essential wealth skill
+
+========================================
+  [Efficiency & Execution] 14 Models
+========================================
+
+17. Flow State — Clear goals with balanced challenge and skill
+18. Two-Minute Rule — If under 2 minutes, do it now
+19. Checklist Revolution — Delegate decisions to processes
+20. Time Blocking — Schedule in 90-minute deep work blocks
+21. Energy Management — Handle key work at peak energy
+22. Batch Processing — Group similar tasks together
+23. Fake Deadline — Set deadlines earlier than the real due date
+24. Decision Fatigue — Make important decisions in the morning
+25. Single-Tasking — Task switching costs 40% of efficiency
+26. Pomodoro — 25 minutes focus + 5 minutes rest
+27. Morning Ritual — Use fixed routines to start a productive day
+28. Evening Review — 3 achievements + 1 improvement daily
+29. Art of Saying No — Gracefully decline non-essential matters
+30. Outsourcing — Spend to free your time for high-value work
+
+========================================
+  [Thinking Frameworks] 12 Models
+========================================
+
+31. First Principles — Return to fundamental truths and reason upward
+32. Inversion — Work backward from the desired outcome
+33. Multi-Disciplinary — View problems through 3+ disciplinary lenses
+34. Endgame Thinking — Start from the end, work backward to now
+35. Occam's Razor — The simplest explanation is closest to truth
+36. 80/20 Rule — 20% of key actions drive 80% of results
+37. Gray Thinking — The world is not black and white
+38. 10x Thinking — Aim for 10 times better, not 10% improvement
+39. Cross-Border — Solve problems using methods from other fields
+40. Backup Plan — Always have a Plan B for important matters
+41. Strength Maximization — Push strengths to the extreme
+42. Green Light Thinking — Absorb first, judge later, stay open
+
+========================================
+  [Decision Psychology] 9 Models
+========================================
+
+43. Sunk Cost Trap — Past costs should not influence future decisions
+44. Murphy's Law — Reserve buffers for high-impact events
+45. Antifragile — Gain from disorder and uncertainty
+46. Black Box Test — Imagine the worst and ask if you can bear it
+47. Emotion ABC — Event > Cognition > Emotion
+48. Cognitive Reframing — Turn problems into solution formats
+49. Empty Boat Theory — What hurts you is your interpretation
+50. Separation of Tasks — Distinguish your business from others
+51. Self-Fulfilling Prophecy — What you believe, you attract
+
+========================================
+  [Growth Systems] 9 Models
+========================================
+
+52. Growth Mindset — "Not yet" is closer to truth than "cannot"
+53. Long-Termism — Be a friend of time
+54. Systems Thinking — Focus on relationships, not just elements
+55. Feedback Loops — Build rapid feedback to accelerate growth
+56. Lifelong Learning — Learning is not a phase but survival
+57. Comfort Zone Expansion — Break through at the edge of comfort
+58. Unity of Knowledge & Action — Knowing without doing = not knowing
+59. Antifragile Growth — Grow from pressure and uncertainty
+60. Meaning-Driven — Find a goal bigger than making money`
+      :`━━━━━━━━━━━━━━━━━━━━━━━━
+  【财富认知】16 个模型
+━━━━━━━━━━━━━━━━━━━━━━━━
+
+ 1. 复利思维 — 每天进步1%，一年后是原来的37倍
+ 2. 管道思维 — 不要只靠时间换钱，建立收入系统
+ 3. 资产思维 — 区分消费和投资，买资产而非负债
+ 4. 杠杆思维 — 用别人的时间/钱/资源放大成果
+ 5. 稀缺思维 — 真正值钱的是注意力而非时间
+ 6. 套利思维 — 发现并填补信息差
+ 7. 现金流思维 — 先保证生存再求发展
+ 8. 价值锚定 — 你的收入 = 最常接触5人的平均值
+ 9. 认知税 — 为超出认知的财富买单是必然
+10. 机会成本 — 选择A意味着放弃B的潜在收益
+11. 风险对冲 — 不要All in单一收入来源
+12. 资产配置 — 资金分为消费/保障/投资/投机账户
+13. 睡后收入 — 打造不需要实时操作的赚钱系统
+14. 4P思维 — 把自己当作公司经营
+15. 轻资产创业 — 用最小成本验证商业模式
+16. 财税思维 — 合法节税是重要的财富技能
+
+━━━━━━━━━━━━━━━━━━━━━━━━
+  【效率执行】14 个模型
+━━━━━━━━━━━━━━━━━━━━━━━━
+
+17. 心流法则 — 明确目标，挑战与技能相平衡
+18. 两分钟法则 — 2分钟内能做完的事立即执行
+19. 清单革命 — 把决策交给流程，节省脑力
+20. 时间块管理 — 以90分钟为单位安排日程
+21. 能量管理 — 在精力峰值处理最重要的事
+22. 批处理原则 — 同类型任务集中处理
+23. Deadline生产力 — 设置比实际截止日提前的假期限
+24. 决策疲劳 — 重要决定要在上午做
+25. 单线程工作 — 多任务切换损耗40%效率
+26. 番茄工作法 — 25分钟专注 + 5分钟休息
+27. 晨间仪式 — 用固定动作开启高效一天
+28. 晚间复盘 — 每天3个成就 + 1个改进点
+29. 拒绝艺术 — 对非重点事务优雅说不
+30. 外包思维 — 花钱买专业服务腾出时间
+
+━━━━━━━━━━━━━━━━━━━━━━━━
+  【思维框架】12 个模型
+━━━━━━━━━━━━━━━━━━━━━━━━
+
+31. 第一性原理 — 回归事物本质重新思考
+32. 逆向思维 — 从结果反推实现路径
+33. 多元思维 — 用至少3个学科视角看问题
+34. 终局思维 — 以终为始倒推现在该做什么
+35. 奥卡姆剃刀 — 最简单的解释往往最接近真相
+36. 80/20法则 — 20%的关键动作带来80%结果
+37. 灰度思维 — 世界不是非黑即白，学会兼容矛盾
+38. 十倍思维 — 不是提高10%，而是做到10倍好
+39. 跨界思维 — 用其他领域方法解决本领域问题
+40. 备份思维 — 重要事情永远有Plan B
+41. 长板思维 — 把优势做到极致，短板找人合作
+42. 绿灯思维 — 先吸收再评判，保持开放心态
+
+━━━━━━━━━━━━━━━━━━━━━━━━
+  【决策心理】9 个模型
+━━━━━━━━━━━━━━━━━━━━━━━━
+
+43. 沉没成本陷阱 — 已付出的代价不应影响未来决策
+44. 墨菲定律 — 为小概率重大事件预留缓冲
+45. 反脆弱 — 从不确定性中获益
+46. 黑箱测试 — 想象最坏结果是否能承受
+47. 情绪ABC — 事件→认知→情绪，改变认知就能改变情绪
+48. 认知重构 — 把问题转化为解决方案句式
+49. 空船理论 — 伤害你的不是事件本身，而是你的解读
+50. 课题分离 — 分清哪些是自己的事，哪些是别人的事
+51. 自我实现预言 — 你相信什么就会吸引什么
+
+━━━━━━━━━━━━━━━━━━━━━━━━
+  【成长系统】9 个模型
+━━━━━━━━━━━━━━━━━━━━━━━━
+
+52. 成长型思维 — "暂时不会"比"我做不到"更接近真相
+53. 长期主义 — 做时间的朋友
+54. 系统思维 — 关注要素之间的关系而非要素本身
+55. 反馈循环 — 建立快速反馈机制加速成长
+56. 终身学习 — 学习不是阶段任务而是生存方式
+57. 舒适区扩展 — 在舒适区边缘持续突破
+58. 知行合一 — 知道做不到等于不知道
+59. 反脆弱成长 — 从压力和不确定性中获得成长
+60. 意义驱动 — 找到比赚钱更大的目标`,
+    tag: LANG==='en'?'Cognitive Arsenal':'认知武器库'
+  }
+];
+function renderWisdomGate(){
+  var list = document.getElementById('wg-list');
+  if (!list) return;
+  var count = document.getElementById('wg-count');
+  var totalItems = CREATOR_THOUGHTS.length + WISDOM_DATA.length;if (count) count.textContent = t('wisdomGateCount').replace('{count}', totalItems);
+  var title = document.getElementById('wg-title-text');
+  var intro = document.getElementById('wg-intro-text');
+  var author = document.getElementById('wg-author');
+  if (title) title.textContent = t('wisdomGateTitle');
+  if (intro) intro.textContent = t('wisdomGateIntro');
+  if (author) {
+    var name = (S.profile && S.profile.name) || t('greetingPrefix');
+    author.textContent = name + ' · ' + t('wisdomGateAuthor');
+  }
+  var enterHint = t('wisdomGateEnter');
+  var creatorHTML = '';
+  // Render creator thoughts first
+  for (var ci = 0; ci < CREATOR_THOUGHTS.length; ci++) {
+    var c = CREATOR_THOUGHTS[ci];
+    var cText = c.content;
+    var cPreview = cText.length > 80 ? cText.substring(0, 80) + '...' : cText;
+    creatorHTML += '<div class="wg-creator"><div class="wg-creator-inner">';
+    creatorHTML += '<div class="wg-creator-label"><span class="wgc-dot"></span>' + c.icon + ' ' + c.title + '</div>';
+    creatorHTML += '<div class="wg-creator-text" onclick="toggleWisdom(\'' + c.id + '\')">';
+    creatorHTML += cPreview + '<span class="wgc-more">[展开阅读]</span>';
+    creatorHTML += '</div></div></div>';
+  }
+  // Add separator if both sections have content
+  var wisdomHTML = WISDOM_DATA.map(function(w){
+    var html = '<div class="wg-item" data-id="' + w.id + '" onclick="toggleWisdom(\'' + w.id + '\')">';
+    html += '<div class="wgi-top">';
+    html += '<span class="wgi-icon">' + w.icon + '</span>';
+    html += '<span class="wgi-title">' + w.title + '</span>';
+    html += '<span class="wgi-enter">' + enterHint + '</span>';
+    html += '</div>';
+    html += '<div class="wgi-excerpt">' + w.excerpt + '</div>';
+    html += '<div class="wgi-body">' + w.content + '</div>';
+    html += '<span class="wgi-tag">' + w.tag + '</span>';
+    html += '</div>';
+    return html;
+  }).join('');
+
+  list.innerHTML = creatorHTML + wisdomHTML;
+}
+
+function toggleWisdom(id){
+  // Find item in both creator thoughts and wisdom data
+  var item = null;
+  for (var i = 0; i < CREATOR_THOUGHTS.length; i++) {
+    if (CREATOR_THOUGHTS[i].id === id) { item = CREATOR_THOUGHTS[i]; break; }
+  }
+  if (!item) {
+    for (var j = 0; j < WISDOM_DATA.length; j++) {
+      if (WISDOM_DATA[j].id === id) { item = WISDOM_DATA[j]; break; }
+    }
+  }
+  if (!item) return;
+
+  var overlay = document.getElementById('wg-detail-overlay');
+  var body = document.getElementById('wg-detail-body');
+  var meta = document.getElementById('wg-detail-meta');
+  var backBtn = overlay.querySelector('.wg-detail-back');
+  if (!overlay || !body) return;
+
+  // Build detail view
+  var name = (S.profile && S.profile.name) || t('greetingPrefix');
+  var fromText = t('wisdomGateFrom') + ' ' + name;
+  if (backBtn) backBtn.textContent = t('wisdomGateBack');
+  if (meta) meta.textContent = name + ' · ' + t('wisdomGateAuthor');
+
+  var html = '';
+  html += '<span class="wgd-icon">' + item.icon + '</span>';
+  html += '<div class="wgd-title">' + item.title + '</div>';
+  html += '<div class="wgd-from">' + fromText + '</div>';
+  html += '<div class="wgd-divider"></div>';
+  html += '<div class="wgd-content">' + item.content + '</div>';
+  html += '<span class="wgd-tag">' + item.tag + '</span>';
+  body.innerHTML = html;
+
+  // Make lever names clickable - jump to home with lever selected
+  linkifyLevers(body);
+
+  overlay.classList.add('active');
+  document.body.style.overflow = 'hidden';
+  setTimeout(function(){ overlay.scrollTop = 0; }, 50);
+}
+
+var LEVER_NAME_MAP = {
+  '第一性原理':'first-principles','逆向思维':'inversion-thinking','奥卡姆剔刀':'occams-razor',
+  '习惯设计':'habit-design','深度专注':'deep-focus','番茄工作法':'ai-workflow',
+  '情绪转换':'emotion-alchemy','压力杠杆':'stress-leverage',
+  '多元思维':'systems-thinking','跨界思维':'ai-decision','系统思维':'systems-thinking','绿灯思维':'ai-decision',
+  '能量管理':'wellness-plan','晨间仪式':'habit-design','晚间复盘':'leverage-review',
+  '概率思维':'probabilistic','二阶思维':'second-order','黑箱测试':'ai-decision',
+  'First Principles':'first-principles','Inversion':'inversion-thinking',"Occam's Razor":'occams-razor',
+  'Habit Design':'habit-design','Deep Focus':'deep-focus','Pomodoro':'ai-workflow',
+  'Emotion Alchemy':'emotion-alchemy','Stress Leverage':'stress-leverage',
+  'Systems Thinking':'systems-thinking','Green Light Thinking':'ai-decision',
+  'Energy Management':'wellness-plan','Morning Ritual':'habit-design','Evening Review':'leverage-review',
+  'Probabilistic':'probabilistic','Second-Order':'second-order','Black Box':'ai-decision'
+};
+
+function linkifyLevers(container){
+  if(!container) return;
+  var walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT, null, false);
+  var textNodes = [];
+  while(walker.nextNode()) textNodes.push(walker.currentNode);
+  for(var i = 0; i < textNodes.length; i++){
+    var node = textNodes[i];
+    var text = node.textContent;
+    var foundKey = null;
+    for(var key in LEVER_NAME_MAP){
+      if(text.indexOf(key) >= 0){
+        foundKey = key;
+        break;
+      }
+    }
+    if(!foundKey) continue;
+    var lid = LEVER_NAME_MAP[foundKey];
+    var parts = text.split(foundKey);
+    var frag = document.createDocumentFragment();
+    for(var p = 0; p < parts.length; p++){
+      if(p > 0){
+        var link = document.createElement('span');
+        link.textContent = foundKey;
+        link.className = 'lever-link';
+        link.title = LANG==='en'?'Click to use this lever':'点击使用这根杠杆';
+        link.style.cssText = 'color:#bcc8d8;cursor:pointer;text-decoration:underline;text-underline-offset:3px;font-weight:600';
+        (function(leverId){
+          link.addEventListener('click', function(e){
+            e.stopPropagation();
+            closeWisdomDetail();
+            show('home');
+            selectedLeverHome = leverId;
+            renderHome();
+            toast(LANG==='en'?'Lever ready! Describe your needs above.':'杠杆已就绪！在上面描述你的需求。');
+          });
+        })(lid);
+        frag.appendChild(link);
+      }
+      frag.appendChild(document.createTextNode(parts[p]));
+    }
+    node.parentNode.replaceChild(frag, node);
+  }
+}
+
+function closeWisdomDetail(){
+  var overlay = document.getElementById('wg-detail-overlay');
+  if (overlay) overlay.classList.remove('active');
+  document.body.style.overflow = '';
+}
+
+// IMAGE UPLOAD & OCR
+// ============================================================
+$('#img-btn').addEventListener('click',()=>{$('#img-file-input').click();});
+
+// Drag & drop support
+const homeInput=$('#home-input');
+homeInput.addEventListener('dragover',e=>{e.preventDefault();homeInput.style.borderColor='var(--gold)';});
+homeInput.addEventListener('dragleave',()=>{homeInput.style.borderColor='';});
+homeInput.addEventListener('drop',e=>{
+  e.preventDefault();homeInput.style.borderColor='';
+  const file=e.dataTransfer.files[0];
+  if(file&&file.type.startsWith('image/'))processImage(file);
+});
+
+async function handleImageUpload(event){
+  const file=event.target.files[0];
+  if(!file)return;
+  await processImage(file);
+  event.target.value=''; // reset so same file can be re-uploaded
+}
+
+async function processImage(file){
+  const btn=$('#img-btn');const progress=$('#ocr-progress');
+  btn.classList.add('processing');btn.textContent='🔍';
+  progress.style.display='block';progress.textContent=LANG==='en'?'Reading image…':'识别图片中…';
+
+  try{
+    // Try OCR if Tesseract is available
+    if(typeof Tesseract!=='undefined'){
+      const imgUrl=URL.createObjectURL(file);
+      progress.textContent=LANG==='en'?'OCR in progress… (may take 10-30s)':'OCR进行中…（可能需要10-30秒）';
+      const result=await Tesseract.recognize(imgUrl,LANG==='zh'?'chi_sim+eng':'eng',{
+        logger:m=>{if(m.status==='recognizing text')progress.textContent=LANG==='en'?`Recognizing… ${Math.round(m.progress*100)}%`:`识别中… ${Math.round(m.progress*100)}%`;}
+      });
+      URL.revokeObjectURL(imgUrl);
+      const text=result.data.text.trim();
+      if(text){
+        const inp=$('#home-input');
+        inp.value=inp.value?inp.value+'\n\n[图片文字提取]\n'+text:'[图片文字提取]\n'+text;
+        progress.textContent=LANG==='en'?`✅ Text extracted! ${text.length} characters`:`✅ 识别成功！${text.length}个字`;
+        setTimeout(()=>{progress.style.display='none';},2000);
+      }else{
+        progress.textContent=LANG==='en'?'⚠️ No text detected. Try a clearer image.':'⚠️ 未识别到文字，试试更清晰的图片';
+        setTimeout(()=>{progress.style.display='none';},3000);
+      }
+    }else{
+      // Fallback: just note the image is attached
+      progress.textContent=LANG==='en'?'📷 Image attached. Describe it in text for analysis.':'📷 图片已添加。请在输入框描述你想分析什么。';
+      setTimeout(()=>{progress.style.display='none';},3000);
+    }
+  }catch(e){
+    progress.textContent=LANG==='en'?'OCR failed. Please type instead.':'识别失败，请手动输入';
+    setTimeout(()=>{progress.style.display='none';},3000);
+  }
+  btn.classList.remove('processing');btn.textContent='📷';
+}
+
+// Submit
+$('#home-submit').addEventListener('click',doLever);
+$('#home-input').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();doLever();}});
+
+let selectedLeverHome=null;
+// selectedLeverHome is set by mc-lever clicks above
+
+async function doLever(){
+  // Check trial BEFORE making request
+  if(!S.isPro && S.history.length >= 3){showPaywall();return;}
+  const inp=$('#home-input').value.trim();
+  if(!inp){toast(LANG==='en'?'Describe what you want to leverage':'请描述你想撬动的事');return;}
+  // Auto-detect lever if none selected
+  let lever=selectedLeverHome;
+  if(!lever){
+    const t=inp.toLowerCase();
+    if(/周报|日报|汇报|报告|总结|邮件/.test(t))lever='ai-writing';
+    else if(/分析|数据|趋势|报表/.test(t))lever='ai-analysis';
+    else if(/决定|选择|纠结|要不要|该不该/.test(t))lever='ai-decision';
+    else if(/想不通|困惑|问题|逆向/.test(t))lever='inversion-thinking';
+    else if(/ppt|演讲|表达|金字塔/.test(t))lever='pyramid-expression';
+    else if(/焦虑|害怕|担心|恐惧|愤怒|沮丧|情绪|烦躁|紧张|压力/.test(t))lever='emotion-alchemy';
+    else if(/压力|崩溃|受不了|扛不住|喘不过气/.test(t))lever='stress-leverage';
+    else if(/简单|复杂|简化|太多|精简/.test(t))lever='occams-razor';
+    else if(/概率|可能性|风险|不确定/.test(t))lever='probabilistic';
+    else if(/习惯|坚持|自律|每天|养成|戒掉/.test(t))lever='habit-design';
+    else if(/问题|提问|怎么问|怎么想/.test(t))lever='question-leverage';
+    else if(/趋势|未来|风口|前景|方向/.test(t))lever='future-trends';
+    else if(/三元|九运|离火|运势|大运/.test(t))lever='sanyuan-cycles';
+    else if(/康波|周期|经济|红利/.test(t))lever='kondratiev-wave';
+    else if(/政策|国家|政府|文件|规划/.test(t))lever='policy-winds';
+    else if(/人性|弱点|心理|为什么.*不|为什么.*人/.test(t))lever='human-nature';
+    else if(/症状|不舒服|疼|痛|头晕|发烧|咳嗽|难受/.test(t))lever='symptom-analysis';
+    else if(/体检|报告|化验|指标|检查单/.test(t))lever='report-reading';
+    else if(/养生|调理|健康|保养|饮食|运动.*计划/.test(t))lever='wellness-plan';
+    else if(/风水|布局|朝向|摆放|家居|房间.*怎么|办公桌|卧室|大门/.test(t))lever='fengshui-layout';
+    else lever='ai-writing';
+  }
+
+  $('#home-submit').disabled=true;$('#home-submit').innerHTML='<span class="spinner"></span>';
+  $('#home-result').innerHTML='<div class="loading-block"><span class="spinner"></span>AI正在帮你撬动…</div>';
+
+  try{
+    // Show streaming placeholder
+    $('#home-result').innerHTML='<div class="loading-block" id="stream-placeholder"><span class="spinner"></span><span id="stream-text">AI thinking…</span></div>';
+    $('#home-result').scrollIntoView({behavior:'smooth'});
+
+    const res=await fetch('/api/leverage/stream',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({leverType:lever,userInput:inp,userContext:S.profile,lang:LANG,isPro:S.isPro})
+    });
+
+    if(res.status===402){resetHomeBtn();showPaywall();return;}
+	    const reader=res.body.getReader();
+    const decoder=new TextDecoder();
+    let buf='',fullText='';
+
+    while(true){
+      const{ done,value}=await reader.read();
+      if(done)break;
+      buf+=decoder.decode(value,{stream:true});
+      const lines=buf.split('\n');buf=lines.pop()||'';
+      for(const line of lines){
+        if(!line.startsWith('data: '))continue;
+        try{
+          const d=JSON.parse(line.slice(6));
+          if(d.type==='token'){
+            fullText+=d.text;
+            $('#stream-text').textContent=fullText.slice(-80);
+          }else if(d.type==='done'){
+            if(!d.success){toast('Error');resetHomeBtn();return;}
+            const entry={id:'h_'+Date.now(),date:new Date().toISOString(),
+              leverType:d.leverType,leverName:d.leverName,leverIcon:d.leverIcon,
+              title:d.title,content:d.content,masterQuote:d.masterQuote||'',masterPath:d.masterPath||'',tips:d.tips,master:d.master||null,
+              inputPreview:d.inputPreview,multiplier:d.multiplier,timeSaved:d.timeSaved,followUp:d.followUp||''};
+            S.history.push(entry);
+            if(!S.leverProgress[d.leverType])S.leverProgress[d.leverType]={count:0,totalMult:0};
+            S.leverProgress[d.leverType].count++;
+            S.leverProgress[d.leverType].totalMult+=d.multiplier;
+            updateStreak();save();checkAchievements();
+            showHomeResult(entry);renderRecent();if(!S.isPro && S.history.length >= 3){setTimeout(function(){showPaywall();}, 500);}
+            $('#home-input').value='';selectedLeverHome=null;
+            $$('#mc-levers .mc-lever').forEach(x=>x.classList.remove('on'));
+            resetHomeBtn();afterLever();
+            return;
+          }else if(d.type==='error'){
+            toast('Stream error');
+            resetHomeBtn();
+            return;
+          }
+        }catch(e){}
+      }
+    }
+    // If we get here without 'done', something went wrong
+    toast('Connection lost');resetHomeBtn();
+  }catch(e){toast(LANG==='en'?'Network error':'网络错误');resetHomeBtn();$('#home-result').innerHTML='';}
+}
+function resetHomeBtn(){$('#home-submit').disabled=false;$('#home-submit').innerHTML='⚡ 撬动';}
+
+function showHomeResult(e){
+  $('#home-result').innerHTML=`
+    ${e.masterQuote?`<div class="quote-card"><div class="quote-text">"${escapeH(e.masterQuote)}"</div><div class="quote-author">— ${e.master?.master||''}</div></div>`:''}
+    ${renderMasterCard(e.master)}
+    ${e.masterPath?`<div class="path-card"><div class="path-label">🧠 ${t('masterPath')}</div><div class="path-body">${escapeH(e.masterPath)}</div></div>`:''}
+    <div class="result-card">
+      <button class="clear-btn" onclick="clearResult()" title="清除">✕</button>
+      <div class="r-title">${e.title}</div>
+      <div class="r-body">${contentHTML(e.content)}</div>
+      ${e.tips?`<div class="r-tip">${e.tips}</div>`:''}
+      <div class="r-metrics">
+        <div class="r-metric"><div class="rmv">${e.multiplier}x</div><div class="rml">${t('leverMult')}</div></div>
+        <div class="r-metric"><div class="rmv">${e.timeSaved}min</div><div class="rml">${t('timeSave')}</div></div>
+        <div class="r-metric"><div class="rmv">${S.streak.count}🔥</div><div class="rml">${t('daysStreak')}</div></div>
+      </div>
+    </div>`;
+}
+
+
+// Click outside OR press ESC to close 不字决 detail
+document.addEventListener('click',function(e){
+  if(detail&&detail.style.display==='block'){
+    var inside=false;var n=e.target;
+    while(n){if(n===card){inside=true;break;}n=n.parentNode;}
+  }
+  if(ov){var panel=ov.querySelector('.share-panel');var inside=false;var n=e.target;
+    while(n){if(n===panel){inside=true;break;}n=n.parentNode;}
+    if(!inside)ov.remove();}
+});
+let _bzjResultText='';
+
+
+function clearHistory(){
+  if(!confirm(LANG==='en'?'Clear all lever history?':'确定清空所有杠杆记录？'))return;
+  S.history=[];S.leverProgress={};save();
+  renderHome();toast(LANG==='en'?'✅ History cleared':'✅ 记录已清空');
+}
+
+function updateResultSummary(){
+  var el = document.getElementById('r-summary');
+  if(!el) return;
+  var total = S.history.length;
+  var totalMin = S.history.reduce(function(s,h){return s+(h.timeSaved||0);},0);
+  var totalH = Math.round(totalMin/60*10)/10;
+  var totalMult = S.history.reduce(function(s,h){return s+(h.multiplier||0);},0);
+  var avgMult = total ? Math.round(totalMult/total) : 0;
+  if(total <= 0){ el.innerHTML=''; return; }
+  el.innerHTML = LANG==='en'
+    ? '<strong>'+total+'</strong> levers used · <strong>'+totalH+'h</strong> saved · avg <strong>'+avgMult+'x</strong> multiplier<br><span class="rs-hint">Each lever makes you faster, smarter, and more valuable.</span>'
+    : '<strong>'+total+'</strong> '+(LANG==='en'?'levers used':'次撬动')+' · '+(LANG==='en'?'saved ':'累计节省 ')+'<strong>'+totalH+'</strong> '+(LANG==='en'?'hours':'小时')+' · '+(LANG==='en'?'avg ':'平均 ')+'<strong>'+avgMult+'x</strong> '+(LANG==='en'?'multiplier':'倍率')+'<br><span class="rs-hint">'+(LANG==='en'?'Each lever makes you faster, smarter, and more valuable.':'每一次撬动，都让你更快、更聪明、更有价值。')+'</span>';
+}
+
+function showInviteCard(){
+  var result = document.getElementById('home-result');
+  if(!result || result.querySelector('.invite-card')) return;
+  var total = S.history.length;
+  if(total < 2) return;
+  var link = 'http://121.43.160.88/?ref=user';
+  var card = document.createElement('div');
+  card.className = 'invite-card';
+  card.innerHTML = LANG==='en'
+    ? '<div class="ic-title">Invite a friend to grow together</div><div class="ic-desc">Share Fulcrum with someone you care about. Growth is better together.</div><div class="ic-link"><span class="icl-text">'+link+'</span><span class="icl-copy" onclick="copyTextSimple(\''+link+'\');toast(\'Copied!\')">Copy</span></div>'
+    : '<div class="ic-title">邀请朋友一起成长</div><div class="ic-desc">把支点分享给你关心的人，一起撬动人生。</div><div class="ic-link"><span class="icl-text">'+link+'</span><span class="icl-copy" onclick="copyTextSimple(\''+link+'\');toast(\'已复制！\')">复制</span></div>';
+  result.appendChild(card);
+}
+
+function clearResult(){
+  $('#home-result').innerHTML='';
+  $('#home-input').value='';
+  $('#home-input').focus();
+  selectedLeverHome=null;
+  $$('#mc-levers .mc-lever').forEach(x=>x.classList.remove('on'));
+}
+
+// ============================================================
+// RESULT VIEWER (from history)
+// ============================================================
+function showResult(id){
+  const e=S.history.find(h=>h.id===id);if(!e)return;
+  showHomeResult(e);show('home');
+  setTimeout(()=>$('#home-result').scrollIntoView({behavior:'smooth'}),100);
+}
+
+// ============================================================
+// LEVER LIBRARY
+// ============================================================
+const LEVER_META={
+  'ai-writing':{icon:'✍️',name:LANG==='en'?'AI Writing Lever':'AI写作杠杆',desc:LANG==='en'?'Emails, reports, copywriting':'邮件、报告、文案',shape:'',cat:'ability'},
+  'ai-analysis':{icon:'📊',name:LANG==='en'?'AI Analysis Lever':'AI分析杠杆',desc:LANG==='en'?'Data, contracts, trends':'数据、合同、趋势',shape:'',cat:'ability'},
+  'ai-decision':{icon:'🎯',name:LANG==='en'?'AI Decision Lever':'AI决策杠杆',desc:LANG==='en'?'Options evaluation, risk analysis':'方案评估、风险分析',shape:'',cat:'ability'},
+  'ai-workflow':{icon:'🔗',name:LANG==='en'?'AI Workflow Lever':'AI工作流杠杆',desc:LANG==='en'?'Automation pipeline':'自动化串联',shape:'',cat:'ability'},
+  'web-intel':{icon:'🕸️',name:LANG==='en'?'Web Intel Lever':'信息抓取杠杆',desc:LANG==='en'?'Scrape + AI analysis':'抓取网页+AI分析出结论',shape:'',cat:'ability'},
+  'first-principles':{icon:'🧠',name:LANG==='en'?'First Principles':'第一性原理',desc:LANG==='en'?'Break down to fundamentals':'拆解到基本事实',shape:'diamond',cat:'cognitive'},
+  'inversion-thinking':{icon:'🪨',name:LANG==='en'?'Inversion Thinking':'逆向思维',desc:LANG==='en'?'Work backward from failure':'从失败倒推成功',shape:'diamond',cat:'cognitive'},
+  'systems-thinking':{icon:'🌐',name:LANG==='en'?'Systems Thinking':'系统思维',desc:LANG==='en'?'See the whole and the loops':'看到全局和回路',shape:'diamond',cat:'cognitive'},
+  'second-order':{icon:'🔮',name:LANG==='en'?'Second-Order Thinking':'二阶思维',desc:LANG==='en'?'Think one step further':'想多一步',shape:'diamond',cat:'cognitive'},
+  'occams-razor':{icon:'🪒',name:LANG==='en'?'Occam\'s Razor':'奥卡姆剃刀',desc:LANG==='en'?'The simplest answer is often right':'最简单的解释往往是对的',shape:'diamond',cat:'cognitive'},
+  'probabilistic':{icon:'🎲',name:LANG==='en'?'Probabilistic Thinking':'概率思维',desc:LANG==='en'?'Use probability over certainty':'用概率代替确定性',shape:'diamond',cat:'cognitive'},
+  'pyramid-expression':{icon:'🔺',name:LANG==='en'?'Pyramid Expression':'金字塔表达',desc:LANG==='en'?'Conclusion first':'结论先行',shape:'triangle',cat:'express'},
+  'story-expression':{icon:'📖',name:LANG==='en'?'Story Expression':'故事化表达',desc:LANG==='en'?'Make people remember':'让人记住',shape:'triangle',cat:'express'},
+  'data-storytelling':{icon:'📈',name:LANG==='en'?'Data Storytelling':'数据叙事',desc:LANG==='en'?'Make numbers speak':'让数字说话',shape:'triangle',cat:'express'},
+  'question-leverage':{icon:'❓',name:LANG==='en'?'Question Lever':'提问杠杆',desc:LANG==='en'?'Good questions change everything':'好问题改变一切',shape:'triangle',cat:'express'},
+  'leverage-priority':{icon:'⚡',name:LANG==='en'?'Leverage Priority':'杠杆优先级',desc:LANG==='en'?'Do the right things':'做对的事',shape:'square',cat:'action'},
+  'deep-focus':{icon:'🎧',name:LANG==='en'?'Deep Focus':'深度专注',desc:LANG==='en'?'Work without distraction':'不被干扰',shape:'square',cat:'action'},
+  'leverage-review':{icon:'🔄',name:LANG==='en'?'Leverage Review':'杠杆复盘',desc:LANG==='en'?'Extract patterns':'提取规律',shape:'square',cat:'action'},
+  'habit-design':{icon:'🧩',name:LANG==='en'?'Habit Design':'习惯设计',desc:LANG==='en'?'Make good habits automatic':'让好习惯自动发生',shape:'square',cat:'action'},
+  'emotion-alchemy':{icon:'🔀',name:LANG==='en'?'Emotion Alchemy':'情绪转换',desc:LANG==='en'?'Turn negative emotions into drive':'把负面情绪转化成行动力',shape:'hex',cat:'emotion'},
+  'stress-leverage':{icon:'💎',name:LANG==='en'?'Stress Leverage':'压力杠杆',desc:LANG==='en'?'Turn pressure into fuel':'把压力变成你的燃料',shape:'hex',cat:'emotion'},
+  'future-trends':{icon:'🔭',name:LANG==='en'?'Future Trends':'未来风口',desc:LANG==='en'?'See 3-5 year trend directions':'看清未来3-5年的趋势方向',shape:'',cat:'macro'},
+  'sanyuan-cycles':{icon:'☯️',name:LANG==='en'?'Sanyuan Cycles':'三元九运',desc:LANG==='en'?'Ancient calendar for era cycles':'用千年历法理解时代大运',shape:'',cat:'macro'},
+  'kondratiev-wave':{icon:'🌊',name:LANG==='en'?'Kondratiev Wave':'康波周期',desc:LANG==='en'?'50-year economic waves, find your spot':'50年经济长波，找准你的位置',shape:'',cat:'macro'},
+  'policy-winds':{icon:'🏛️',name:LANG==='en'?'Policy Winds':'政策风向',desc:LANG==='en'?'Read national movements, time policies':'读懂国家动向，踩对政策节奏',shape:'',cat:'macro'},
+  'human-nature':{icon:'🎭',name:LANG==='en'?'Human Nature Insight':'人性洞察',desc:LANG==='en'?'Turn human weaknesses into your advantage':'理解人性弱点，把它变成你的优势',shape:'',cat:'macro'},
+  'symptom-analysis':{icon:'🩺',name:LANG==='en'?'Symptom Analysis':'症状分析',desc:LANG==='en'?'AI-assisted body signal check':'AI辅助了解身体信号',shape:'square',cat:'health'},
+  'report-reading':{icon:'📋',name:LANG==='en'?'Report Reading':'报告解读',desc:LANG==='en'?'Understand your medical reports':'帮你读懂体检/化验单',shape:'square',cat:'health'},
+  'wellness-plan':{icon:'🌿',name:LANG==='en'?'Wellness Plan':'养生定制',desc:LANG==='en'?'Personalized health plan':'个性化健康方案',shape:'square',cat:'health'},
+  'fengshui-layout':{icon:'🧭',name:LANG==='en'?'Fengshui Layout':'风水布局',desc:LANG==='en'?'Environmental energy & space optimization':'环境能量与空间优化',shape:'',cat:'macro'}
+};
+const CAT_META={ ability:{name:LANG==='en'?'🔧 Capability Levers':'🔧 能力杠杆',desc:LANG==='en'?'AI amplifies your output':'AI帮你放大产出'},
+  cognitive:{name:LANG==='en'?'🧠 Cognitive Levers':'🧠 认知杠杆',desc:LANG==='en'?'Mental models for decisions':'思维模型帮你决策'},
+  express:{name:LANG==='en'?'💬 Expression Levers':'💬 表达杠杆',desc:LANG==='en'?'Make your ideas heard':'让你的想法被听见'},
+  action:{name:LANG==='en'?'⚡ Action Levers':'⚡ 行动杠杆',desc:LANG==='en'?'Spend time on what matters':'把时间花在对的地方'},
+  emotion:{name:LANG==='en'?'🫀 Emotion Levers':'🫀 情绪杠杆',desc:LANG==='en'?'Turn emotions into fuel':'把情绪变成你的燃料'},
+  macro:{name:LANG==='en'?'🔭 Macro Levers':'🔭 宏观杠杆',desc:LANG==='en'?'See the big picture, ride the wave':'看清大棋局，踩对时代风口'},
+  health:{name:LANG==='en'?'🏥 Health Levers':'🏥 健康杠杆',desc:LANG==='en'?'Understand your body signals':'听懂身体的信号'}
+};
+
+
+function renderLib(){
+  var ltt = document.getElementById('lib-title');
+  if(ltt) ltt.textContent = t('leverLib');
+  var ldd = document.getElementById('lib-desc');
+  if(ldd) ldd.textContent = t('libDesc');
+  var lt
+  if(lt) lt.textContent = t('leverLib');
+  var ld = document.getElementById('lib-desc');
+  if(ld) ld.textContent = t('libDesc');
+  const cats={};
+  for(const[id,m]of Object.entries(LEVER_META)){
+    if(!cats[m.cat])cats[m.cat]=[];cats[m.cat].push({id,...m});
+  }
+  let h='';
+  ['ability','cognitive','express','action','emotion','macro','health'].forEach(ck=>{
+    const ls=cats[ck]||[],cm=CAT_META[ck];
+    h+=`<div class="cat-block"><div class="cb-name">${cm.name}</div><div class="cb-desc">${cm.desc}</div><div class="lever-grid">`;
+    ls.forEach(l=>{
+      const p=S.leverProgress[l.id];
+      const prog=p?Math.min(100,Math.round((p.count/25)*100)):0;
+      const cnt=p?p.count:0;
+      h+=`<div class="lever-card" onclick="useLever('${l.id}')">
+        <span class="lc-icon"><svg width="28" height="28"><use href="#ic-flame"/></svg></span>
+        <div class="lc-name">${l.name}</div>
+        <div class="lc-meta">${l.desc} · ${cnt}次</div>
+        <div class="lc-bar"><div class="fill" style="width:${prog}%"></div></div>
+      </div>`;
+    });
+    h+='</div></div>';
+  });
+  $('#lever-cats').innerHTML=h;
+}
+
+function useLever(id){
+  selectedLeverHome=id;show('home');renderHome();
+  $$('#mc-levers .mc-lever').forEach(b=>b.classList.toggle('on',b.dataset.id===id));
+  $('#home-input').focus();
+  const m=LEVER_META[id];toast(`已选：${m?m.name:id}`);
+}
+
+// ============================================================
+// PROFILE
+// ============================================================
+function renderRnmd(){
+  const total=S.history.length;
+  const levels=[
+    {n:LANG==='en'?'Beginner Reshaper':'起步重塑者',icon:'',min:0,desc:LANG==='en'?'Take the first step, build a daily leverage habit':'迈出第一步，建立每日撬动的习惯',skills:LANG==='en'?'AI Writing · Pyramid Expression · Leverage Priority':'AI写作 · 金字塔表达 · 杠杆优先级',gain:LANG==='en'?'Learn to use AI for daily tasks, efficiency begins to double':'学会用AI搞定日常任务，效率开始翻倍'},
+    {n:LANG==='en'?'Awakened Reshaper':'觉醒重塑者',icon:'',min:5,desc:LANG==='en'?'Cognition awakening, see the world through mental models':'认知开始觉醒，用思维模型看世界',skills:LANG==='en'?'Inversion · First Principles · Emotion Alchemy':'逆向思维 · 第一性原理 · 情绪转换',gain:LANG==='en'?'No longer fooled by surface problems, see essence and structure':'不再被表面问题迷惑，能看到本质和结构'},
+    {n:LANG==='en'?'Evolved Reshaper':'进化重塑者',icon:'',min:15,desc:LANG==='en'?'Systematic growth, multi-dimensional levers form synergy':'体系化成长，多维杠杆形成合力',skills:LANG==='en'?'Systems Thinking · Probabilistic · Habit Design · Kondratiev Wave':'系统思维 · 概率思维 · 习惯设计 · 康波周期',gain:LANG==='en'?'You have your own decision framework, act amid uncertainty':'有了自己的决策框架，能在不确定性中行动'},
+    {n:LANG==='en'?'Legendary Reshaper':'传奇重塑者',icon:'',min:50,desc:LANG==='en'?'Mastery achieved, remaking your own life path':'融会贯通，重塑自己的人生路径',skills:LANG==='en'?'All 30 levers · Sanyuan Cycles · Policy Winds · Human Nature':'全30根杠杆自由组合 · 三元九运 · 政策风向 · 人性洞察',gain:LANG==='en'?'You no longer ask what to do. You ARE the answer.':'不再问"该怎么办"，你自己就是答案'}
+  ];
+
+  let cur=0;for(let i=levels.length-1;i>=0;i--){if(total>=levels[i].min){cur=i;break;}}
+  const next=cur<levels.length-1?levels[cur+1]:null;
+
+  let html='<div style="position:relative;z-index:1">';
+  html+=`<div style="text-align:center;margin-bottom:16px"><svg width="44" height="44" style="display:block;margin:0 auto 6px;animation:flameRhythm 1.5s ease-in-out infinite"><use href="#ic-flame"/></svg><div style="font-size:15px;font-weight:600;color:var(--text)">${LANG==='en'?'Nourish Heart · Illuminate Path':'润心明道'}</div><div style="font-size:12px;color:var(--gold);margin-top:2px;letter-spacing:1px">${LANG==='en'?'Shine your own light':'为你自己燃烧光芒'}</div><div style="font-size:10px;color:var(--text3);margin-top:3px">${LANG==='en'?'The path to remaking yourself':'重塑自己的人生路线图'}</div></div>`;
+
+  // Progress bar
+  const pct=next?Math.round(((total-levels[cur].min)/(next.min-levels[cur].min))*100):100;
+  html+=`<div style="margin-bottom:14px"><div style="display:flex;justify-content:space-between;font-size:10px;color:var(--text3);margin-bottom:4px"><span>${levels[cur].icon} ${levels[cur].n}</span>${next?`<span>${next.icon} ${next.n} →</span>`:'<span>🏆 ' + (LANG==='en'?' Pinnacle':' 巅峰') + '</span>'}</div><div style="height:4px;background:var(--border);border-radius:2px;overflow:hidden"><div style="height:100%;width:${Math.min(100,pct)}%;background:linear-gradient(90deg,var(--gold),#a0b8d8);border-radius:2px;transition:width 1s ease"></div></div></div>`;
+
+  // 4-level cards
+  html+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">';
+  levels.forEach((l,i)=>{
+    const active=i<=cur;
+    const isCur=i===cur;
+    html+=`<div style="background:${active?'rgba(150,170,200,.06)':'rgba(0,0,0,.15)'};border:1px solid ${isCur?'rgba(150,170,200,.2)':'rgba(255,255,255,.04)'};border-radius:10px;padding:10px;opacity:${active?'1':'.5'}">
+      <div style="font-size:18px;margin-bottom:2px">${l.icon}</div>
+      <div style="font-size:11px;font-weight:600;color:${isCur?'var(--text)':'var(--text2)'};margin-bottom:2px">${l.n}</div>
+      <div style="font-size:9px;color:var(--text3);line-height:1.4;margin-bottom:3px">${l.desc}</div>
+    </div>`;
+  });
+  html+='</div>';
+
+  // Current level details
+  html+=`<div style="background:rgba(150,170,200,.04);border:1px solid rgba(150,170,200,.1);border-radius:10px;padding:12px;margin-bottom:6px">
+    <div style="font-size:10px;color:var(--text3);margin-bottom:4px">🔧 ${LANG==='en'?'Skills to master at this level':'当前阶段需要掌握的技能'}</div>
+    <div style="font-size:11px;color:var(--text2);line-height:1.5;margin-bottom:6px">${levels[cur].skills}</div>
+    <div style="font-size:10px;color:var(--gold)">✨ ${levels[cur].gain}</div>
+  </div>`;
+
+  if(next){
+    html+=`<div style="font-size:10px;color:var(--text3);text-align:center">${LANG==='en'?'Next milestone:':'下一阶段：'}${next.icon} ${next.n} — ${LANG==='en'?'need':'还需'}${next.min-total}${LANG==='en'?' levers':'次撬动'}</div>`;
+  }
+
+  html+='</div>';
+  const rn=$('#rnmd-card');if(rn)rn.innerHTML=html;
+}
+
+function editGoal(){
+  const current=S.personalGoal||'';
+  const msg=prompt(LANG==='en'?'Write a message to yourself — a goal, a reminder, an affirmation:':'给自己写一句话——目标、提醒、或鼓励：',current);
+  if(msg!==null){
+    S.personalGoal=msg.trim();save();
+    renderProfile();
+  }
+}
+
+function renderGrowthInsight(total,avg,ts,levelName){
+  const insights={
+    start:[LANG==='en'?'🌱 Every master started as a beginner. You\'ve taken the first step — that\'s the hardest one.':'🌱 每个高手都曾是新手。你迈出了最难的第一步。',LANG==='en'?'Keep going. Momentum is building.':'继续。动能在积累。'],
+    early:[LANG==='en'?'📈 You\'re finding your rhythm. The first few levers felt new — now they\'re becoming second nature.':'📈 你找到了自己的节奏。最初的几根杠杆是新鲜的，现在它们正在变成你的本能。',LANG==='en'?'Growth is happening. You may not feel it daily, but it\'s real.':'成长在发生。你可能每天感觉不到，但它是真实的。'],
+    mid:[LANG==='en'?'⚡ You\'re now in the top tier of AI-era adapters. Most people try AI once and give up. You\'ve made it part of your life.':'⚡ 你已经是AI时代适应者的前段班了。大多数人试一次AI就放弃——你把它变成了生活的一部分。',LANG==='en'?'This is when things compound.':'复利效应从这开始。'],
+    high:[LANG==='en'?'🌟 Extraordinary. You\'ve saved ${ts} hours of your life — time you can now invest in what truly matters.':'🌟 了不起。你省下了${ts}个小时的生命——这些时间你可以投入到真正重要的事上。',LANG==='en'?'You\'re not just using AI. You\'re evolving with it.':'你不是在用AI。你是在和AI一起进化。'],
+    legend:[LANG==='en'?'👑 You\'re a ${levelName}. At this level, you\'re not just following trends — you\'re creating your own path.':'👑 你是一个${levelName}。在这个级别，你不是在跟风——你在开创自己的路。',LANG==='en'?'Inspire others. Your journey is proof that growth is real.':'去影响别人。你的旅程就是成长真实的证明。']
+  };
+
+  let level='start';if(total>=5)level='early';if(total>=20)level='mid';if(total>=50)level='high';if(total>=100)level='legend';
+  const i=insights[level];
+  const msg=i[0].replace('${ts}',ts).replace('${levelName}',levelName);
+  const follow=i[1]||'';
+
+  return `<div class="growth-insight">${msg}<br>${follow}</div>`;
+}
+
+function renderMyWindow(){
+  const total=S.history.length;
+  const catCounts={ability:0,cognitive:0,express:0,action:0,emotion:0,macro:0,health:0};
+  S.history.forEach(h=>{const cat=LEVER_META[h.leverType]?.cat;if(cat)catCounts[cat]=(catCounts[cat]||0)+1;});
+  const maxCat=Math.max(1,...Object.values(catCounts));
+  const catPcts={};for(const[k,v]of Object.entries(catCounts))catPcts[k]=Math.round((v/maxCat)*100);
+
+  // Evolution level
+  let level='Lv.1',levelName='萌芽者',lvlColor='#5e5e78';
+  if(total>=5){level='Lv.2';levelName=LANG==='en'?'Beginner':'起步者';lvlColor='#4b9fe8';}
+  if(total>=15){level='Lv.3';levelName=LANG==='en'?'Practitioner':'践行者';lvlColor='#3dd6c8';}
+  if(total>=30){level='Lv.4';levelName=LANG==='en'?'Expert':'精通者';lvlColor='#a855f7';}
+  if(total>=60){level='Lv.5';levelName=LANG==='en'?'Master':'重塑者';lvlColor='#e2a83d';}
+  if(total>=100){level='Lv.MAX';levelName=LANG==='en'?'Legend':'觉醒者';lvlColor='#f0b952';}
+
+  // Strongest/weakest
+  const sorted=Object.entries(catCounts).sort((a,b)=>b[1]-a[1]);
+  const strongest=LEVER_META[Object.entries(LEVER_META).find(([id,m])=>m.cat===sorted[0][0])?.[0]]?.cat||'ability';
+  const weakest=sorted[sorted.length-1][0];
+
+  // Suggestions
+  const tips={
+    ability:LANG==='en'?'Try using AI levers more to amplify your output.':'多用AI杠杆，让你的产出加倍数。',
+    cognitive:LANG==='en'?'Practice mental models — they\'re your thinking superpower.':'多练思维模型——它们是你思考的超能力。',
+    express:LANG==='en'?'Work on expressing your ideas clearly and persuasively.':'练习把想法清晰有力地表达出来。',
+    action:LANG==='en'?'Focus more on execution — turn insights into habits.':'多关注执行——把洞见变成习惯。',
+    emotion:LANG==='en'?'Learn to harness your emotions as fuel, not obstacles.':'学会把情绪当燃料，而不是绊脚石。',
+    macro:LANG==='en'?'Look up at the big picture more — trends matter more than effort.':'多抬头看大方向——方向比努力更重要。',
+    health:LANG==='en'?'Your body is your most important asset. Listen to its signals.':'身体是你最重要的资产。学会听它的信号。'
+  };
+
+  const CAT_ICONS={ability:'◆',cognitive:'◈',express:'◇',action:'▶',emotion:'◉',macro:'◎',health:'✚'};
+  const CAT_COLORS={ability:'wb-ability',cognitive:'wb-cognitive',express:'wb-express',action:'wb-action',emotion:'wb-emotion',macro:'wb-macro',health:'wb-health'};
+
+  let barsHTML='';
+  ['ability','cognitive','express','action','emotion','macro','health'].forEach(cat=>{
+    const nm=CAT_META[cat]?.name?.split(' ')[1]||cat;
+    barsHTML+=`<div class="window-bar-row">
+      <span class="window-bar-label">${nm.slice(0,4)}</span>
+      <div class="window-bar-track"><div class="window-bar-fill ${CAT_COLORS[cat]}" style="width:${catPcts[cat]||0}%"></div></div>
+      <span style="font-size:9px;color:var(--text3);width:20px">${catCounts[cat]||0}</span>
+    </div>`;
+  });
+
+  const wc=$('#window-card');
+  if(wc)wc.innerHTML=`
+    <div class="window-top">
+      <div class="window-avatar">${CAT_ICONS[strongest]||'🔧'}</div>
+      <div class="window-info">
+        <div class="window-name">${S.profile.name||t('greetingPrefix')}</div>
+        <div class="window-goal-inner" id="window-goal">${S.personalGoal?escapeH(S.personalGoal):(LANG==='en'?'✨ Tap to write your goal…':'✨ 点此写下你的目标…')}</div>
+        <div class="window-level" style="color:${lvlColor}">${level} · ${levelName}</div>
+        <div class="window-tagline">${LANG==='en'?'Strongest in':'最强：'}${CAT_META[strongest]?.name?.split(' ')[1]||'—'} · ${LANG==='en'?'Grow':'成长'}：${CAT_META[weakest]?.name?.split(' ')[1]||'—'}</div>
+      </div>
+    </div>
+    <div class="window-bars">${barsHTML}</div>
+    ${total>0?renderGrowthInsight(total,avg,ts,levelName):''}`;
+  // Bind goal click
+  setTimeout(()=>{const g=document.getElementById('window-goal');if(g)g.onclick=editGoal;},100);
+}
+
+function generateGrowthCard(){
+  const wrap=$('#growth-img-wrap');
+  const total=S.history.length,tm=S.history.reduce((s,h)=>s+h.multiplier,0),ts=Math.round(S.history.reduce((s,h)=>s+(h.timeSaved||0),0)/60);
+  const avg=total?Math.round(tm/total):0;
+  let level='Lv.1',levelName='萌芽重塑者';
+  if(total>=5){level='Lv.2';levelName='起步重塑者';}
+  if(total>=15){level='Lv.3';levelName='觉醒重塑者';}
+  if(total>=50){level='Lv.4';levelName='进化重塑者';}
+  if(total>=100){level='Lv.MAX';levelName='传奇重塑者';}
+
+  const cnt={};S.history.forEach(h=>{cnt[h.leverName]=(cnt[h.leverName]||0)+1;});
+  const topSkills=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,4).map(e=>e[0]);
+  const origin=window.location.origin||'http://121.43.160.88';
+  const dateStr=new Date().toLocaleDateString('zh-CN',{year:'numeric',month:'long',day:'numeric'});
+
+  wrap.innerHTML=`
+    <div class="growth-card" id="growth-card-content">
+      <div class="gc-accent-line"></div>
+      <div class="gc-top">
+        <div class="gc-badge">🔧 支点</div>
+        <div class="gc-name">${S.profile.name||t('greetingPrefix')}</div>
+        <div class="gc-level">${level} ${levelName}</div>
+        <div class="gc-streak">🔥 连续${S.streak.count}天 · ${dateStr}</div>
+      </div>
+      <div class="gc-stats">
+        <div class="gc-stat">
+          <div class="gv">${total}</div>
+          <div class="gl">累计撬动</div>
+        </div>
+        <div class="gc-stat">
+          <div class="gv">${avg}x</div>
+          <div class="gl">平均倍率</div>
+        </div>
+        <div class="gc-stat">
+          <div class="gv">${ts}h</div>
+          <div class="gl" id="gcl-saved-hours">节省时间</div>
+        </div>
+      </div>
+      ${topSkills.length?`<div class="gc-skills">${topSkills.map(s=>`<span class="gc-skill">${s}</span>`).join('')}</div>`:''}
+      <div class="gc-quote">"给我一个支点，我能撬动整个AI时代"</div>
+      <div class="gc-footer">
+        <span class="gc-url">${origin}</span>
+        <span class="gc-brand">— 支点 · AI时代成长伙伴 —</span>
+      </div>
+    </div>
+    <div class="growth-actions">
+      <button class="btn btn-primary btn-sm" onclick="shareGrowthImage()">📤 分享这张图</button>
+      <button class="btn btn-outline btn-sm" onclick="downloadGrowthImage()">💾 保存到手机</button>
+    </div>`;
+  wrap.scrollIntoView({behavior:'smooth'});
+}
+
+async function shareGrowthImage(){
+  const card=$('#growth-card-content');if(!card)return;
+  try{
+    const canvas=await htmlToCanvas(card);
+    canvas.toBlob(async(blob)=>{
+      const file=new File([blob],(LANG==='en'?'Fulcrum-Growth-Card':'支点-成长记录')+'.png',{type:'image/png'});
+      if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
+        await navigator.share({title:t('appName')+' - '+t('tagline'),files:[file]});
+      }else{
+        const url=URL.createObjectURL(blob);
+        const a=document.createElement('a');a.href=url;a.download=(LANG==='en'?'Fulcrum-Growth-Card':'支点-成长记录')+'.png';a.click();
+        toast(LANG==='en'?'✅ Image saved! Share it anywhere.':'✅ 成长图已保存！去分享吧');
+      }
+    },'image/png');
+  }catch(e){toast(LANG==='en'?'Sharing failed. Try downloading instead.':'分享失败，试试保存按钮');}
+}
+
+function downloadGrowthImage(){
+  const card=$('#growth-card-content');if(!card)return;
+  htmlToCanvas(card).then(canvas=>{
+    const url=canvas.toDataURL('image/png');
+    const a=document.createElement('a');a.href=url;a.download=(LANG==='en'?'Fulcrum-Growth-Card-':'支点-成长记录-')+new Date().toISOString().slice(0,10)+'.png';
+    a.click();toast(LANG==='en'?'✅ Downloaded!':'✅ 已保存！');
+  }).catch(()=>toast(LANG==='en'?'Generation failed. Try again.':'生成失败，请重试'));
+}
+
+// Simple HTML-to-Canvas with fallback
+async function htmlToCanvas(el){
+  const rect=el.getBoundingClientRect();
+  const scale=2;
+  const canvas=document.createElement('canvas');
+  canvas.width=rect.width*scale;canvas.height=rect.height*scale;
+  const ctx=canvas.getContext('2d');
+  ctx.scale(scale,scale);
+
+  // Draw card manually (reliable across all browsers)
+  const w=rect.width,h=rect.height;
+  // Background gradient
+  const grad=ctx.createLinearGradient(0,0,w,h);
+  grad.addColorStop(0,'#0f0f1a');grad.addColorStop(0.5,'#1a1525');grad.addColorStop(1,'#0f1520');
+  ctx.fillStyle=grad;ctx.fillRect(0,0,w,h);
+  // Border
+  ctx.strokeStyle='rgba(160,185,215,.2)';ctx.lineWidth=2;
+  ctx.beginPath();ctx.roundRect(4,4,w-8,h-8,16);ctx.stroke();
+
+  // Extract text from card elements
+  const name=el.querySelector('.gc-name')?.textContent||'';
+  const level=el.querySelector('.gc-level')?.textContent||'';
+  const stats=el.querySelectorAll('.gc-stat');
+  const skills=el.querySelectorAll('.gc-skill');
+  const quote=el.querySelector('.gc-quote')?.textContent||'';
+  const footer=el.querySelector('.gc-footer')?.textContent||'';
+
+  // Avatar circle
+  ctx.fillStyle='rgba(160,185,215,.08)';ctx.beginPath();ctx.arc(w/2,50,28,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#e8e8f0';ctx.font='28px sans-serif';ctx.textAlign='center';ctx.fillText('🔧',w/2,60);
+
+  // Name
+  ctx.fillStyle='#e8e8f0';ctx.font='bold 18px -apple-system,"PingFang SC",sans-serif';ctx.textAlign='center';ctx.fillText(name,w/2,105);
+  // Level
+  ctx.fillStyle='#e2a83d';ctx.font='12px -apple-system,"PingFang SC",sans-serif';ctx.fillText(level,w/2,124);
+
+  // Stats row
+  const statX=[w*0.17,w*0.5,w*0.83];
+  stats.forEach((s,i)=>{
+    const v=s.querySelector('.gv')?.textContent||'';
+    const l=s.querySelector('.gl')?.textContent||'';
+    ctx.fillStyle='rgba(255,255,255,.04)';ctx.fillRect(statX[i]-44,140,88,44);
+    ctx.fillStyle='#e2a83d';ctx.font='bold 18px -apple-system,"PingFang SC",sans-serif';ctx.fillText(v,statX[i],162);
+    ctx.fillStyle='#8888a0';ctx.font='9px -apple-system,"PingFang SC",sans-serif';ctx.fillText(l,statX[i],180);
+  });
+
+  // Skills
+  let sx=16,sy=200;
+  skills.forEach(s=>{
+    const t=s.textContent||'';const tw=ctx.measureText(t).width+20;
+    if(sx+tw>w-16){sx=16;sy+=24;}
+    ctx.fillStyle='rgba(160,185,215,.08)';ctx.strokeStyle='rgba(180,195,215,.15)';ctx.lineWidth=1;
+    ctx.beginPath();ctx.roundRect(sx,sy-12,tw,22,12);ctx.fill();ctx.stroke();
+    ctx.fillStyle='#e2a83d';ctx.font='10px -apple-system,"PingFang SC",sans-serif';ctx.fillText(t,sx+10,sy+3);
+    sx+=tw+6;
+  });
+
+  // Quote
+  ctx.fillStyle='#9494ad';ctx.font='italic 12px Georgia,serif';ctx.textAlign='center';ctx.fillText(quote,w/2,268);
+  // Footer
+  ctx.fillStyle='#5e5e78';ctx.font='10px -apple-system,"PingFang SC",sans-serif';ctx.fillText(footer,w/2,292);
+
+  return canvas;
+}
+
+function toggleLang(){setLang(LANG==='zh'?'en':'zh');}
+function toggleTheme(){
+  const themes=['auto','light','dark'];const cur=localStorage.getItem('lever_theme')||'auto';
+  const next=themes[(themes.indexOf(cur)+1)%3];localStorage.setItem('lever_theme',next);
+  applyThemeOverride();renderProfile();
+}
+function updateMotto(){
+  var lines = document.querySelectorAll('.wm-line');
+  var texts = [t('wisdomMotto1'), t('wisdomMotto2'), t('wisdomMotto3')];
+  for (var i = 0; i < lines.length && i < texts.length; i++) {
+    lines[i].textContent = texts[i];
+  }
+}
+function updatePageText(){
+  document.title = LANG==='en'?'Fulcrum | AI Era Growth Companion':'支点 | AI时代成长伴侣';
+  var nlt = document.getElementById('nav-lib-text'); if(nlt) nlt.textContent = t('library');
+  var nht = document.getElementById('nav-home-text'); if(nht) nht.textContent = t('home');
+  var nmt = document.getElementById('nav-me-text'); if(nmt) nmt.textContent = t('profile');
+  var sl = document.getElementById('sl-total'); if(sl) sl.textContent = t('totalLevers');
+  sl = document.getElementById('sl-hours'); if(sl) sl.textContent = t('savedHours');
+  sl = document.getElementById('sl-streak'); if(sl) sl.textContent = t('streakDays');
+  var sph = document.getElementById('history-search-ph'); if(sph) sph.placeholder = t('searchHistory');
+  var mcl = document.getElementById('mc-label-text'); if(mcl) mcl.textContent = t('todayFulcrum');
+  var mcs = document.getElementById('mc-subtitle-text'); if(mcs) mcs.textContent = t('mcSubtitle');
+  var bzn = document.getElementById('bzj-name-text'); if(bzn) bzn.textContent = t('bzjTitle');
+  var bzh = document.getElementById('bzj-hint-text'); if(bzh) bzh.textContent = t('bzjHint');
+  var lt = document.getElementById('lib-title'); if(lt) lt.textContent = t('leverLib');
+  var ld = document.getElementById('lib-desc'); if(ld) ld.textContent = t('libDesc');
+  var gt = document.getElementById('growth-title'); if(gt) gt.textContent = '🖼️ ' + t('growthTitle');
+  var gb = document.getElementById('gen-growth-btn'); if(gb) gb.textContent = '🎨 ' + t('genGrowthBtn');
+  var ar = document.getElementById('all-records-title'); if(ar) ar.textContent = '📋 ' + t('allRecordsTitle');
+  var rb = document.getElementById('btn-reset'); if(rb) rb.textContent = t('resetData');
+  var obb = document.getElementById('ob-back'); if(obb) obb.textContent = '← ' + t('onBack');
+  var obn = document.getElementById('ob-next'); if(obn) obn.textContent = t('onNext') + ' →';
+  var fs = document.getElementById('first-submit'); if(fs) fs.textContent = '⚡ ' + t('onStart');
+  var fsk = document.getElementById('first-skip'); if(fsk) fsk.textContent = t('onSkip');
+  var fld = document.getElementById('first-lever-desc'); if(fld) fld.textContent = t('firstLeverDesc');
+  var mr = document.getElementById('monthly-report-title'); if(mr) mr.textContent = '📊 ' + t('monthlyReport');
+}
+
+function initHomeSettings(){const tm=localStorage.getItem('lever_theme')||'auto';const htl=$('#hs-theme-label');if(htl)htl.textContent=tm==='auto'?t('autoMode'):tm==='light'?t('lightMode'):t('darkMode');const hll=$('#hs-lang-label');if(hll)hll.textContent=LANG==='zh'?t('langEN'):t('langCN');}
+function applyThemeOverride(){
+  const tm=localStorage.getItem('lever_theme')||'auto';
+  document.documentElement.classList.remove('force-light','force-dark');
+  if(tm==='light')document.documentElement.classList.add('force-light');
+  if(tm==='dark')document.documentElement.classList.add('force-dark');
+  const lb2=$('#hs-theme-label');if(lb2)lb2.textContent=tm==='auto'?t('autoMode'):tm==='light'?t('lightMode'):t('darkMode');
+}
+
+function getGrowthLevel(){
+  var total = S.history.length;
+  var totalMin = S.history.reduce(function(s,h){return s+(h.timeSaved||0);},0);
+  var totalH = Math.round(totalMin/60*10)/10;
+  var types = {};
+  S.history.forEach(function(h){types[h.leverType]=1;});
+  var typeCount = Object.keys(types).length;
+
+  if(total >= 100 && totalH >= 50 && typeCount >= 10) return {icon:'👑',zh:'杠杆大师',en:'Lever Master',zh_desc:'全面驾驭杠杆系统',en_desc:'Full mastery of the lever system'};
+  if(total >= 50 && totalH >= 20) return {icon:'💎',zh:'高级重塑者',en:'Senior Reshaper',zh_desc:'杠杆已成为你的本能',en_desc:'Leverage is your instinct'};
+  if(total >= 20 && totalH >= 5) return {icon:'⚡',zh:'成长重塑者',en:'Growing Reshaper',zh_desc:'你开始看到杠杆的力量',en_desc:'You begin to see the power of leverage'};
+  if(total >= 10) return {icon:'🌱',zh:'初级重塑者',en:'Junior Reshaper',zh_desc:'你已经迈出了第一步',en_desc:'You have taken the first step'};
+  if(total >= 3) return {icon:'🔰',zh:'新手重塑者',en:'Novice Reshaper',zh_desc:'开始探索杠杆的世界',en_desc:'Beginning to explore the world of leverage'};
+  return {icon:'🌱',zh:'种子',en:'Seed',zh_desc:'一切从第一次撬动开始',en_desc:'Everything starts with the first lever',get name(){return LANG==='en'?this.en:this.zh},get desc(){return LANG==='en'?this.en_desc:this.zh_desc}};
+}
+
+function renderProfile(){
+  const p=S.profile;
+  $('#pname').textContent=p.name||t('greetingPrefix');
+  var lvl = getGrowthLevel();
+  $('#pmeta').textContent=[p.profession,p.goal,p.aiLevel].filter(Boolean).join(' · ')||t('tagline');
+  // Show growth level on profile
+  var plvl = document.getElementById('profile-level');
+  if(!plvl){
+    plvl = document.createElement('div');
+    plvl.id = 'profile-level';
+    plvl.style.cssText = 'text-align:center;margin-top:8px;padding:8px 12px;background:var(--gold-bg);border-radius:20px;font-size:13px;color:#bcc8d8;display:inline-block';
+    document.querySelector('.profile-top').appendChild(plvl);
+  }
+  plvl.innerHTML = lvl.icon + ' ' + (LANG==='en'?lvl.en:lvl.zh) + ' · ' + (LANG==='en'?lvl.en_desc:lvl.zh_desc);
+
+  
+  applyThemeOverride();
+  renderRnmd();
+  renderMyWindow();
+
+  const total=S.history.length;
+  const totalMult=S.history.reduce((s,h)=>s+h.multiplier,0);
+  const totalSaved=S.history.reduce((s,h)=>s+(h.timeSaved||0),0);
+  $('#s-total').textContent=total;
+  $('#s-avg').textContent=(total?Math.round(totalMult/total):0)+'x';
+  $('#s-hours').textContent=Math.round(totalSaved/60*10)/10+'h';
+  $('#s-streak').textContent=S.streak.count+'🔥';
+  renderReport();renderAllHistory();
+  var gt = document.getElementById('growth-title');
+  if(gt) gt.textContent = '🖼️ ' + t('growthTitle');
+  var gb = document.getElementById('gen-growth-btn');
+  if(gb) gb.textContent = '🎨 ' + t('genGrowthBtn');
+  var ar = document.getElementById('all-records-title');
+  if(ar) ar.textContent = '📋 ' + t('allRecordsTitle');
+  var rb = document.getElementById('btn-reset');
+  if(rb) rb.textContent = t('resetData');
+  var sph = document.getElementById('history-search-ph');
+  if(sph) sph.placeholder = t('searchHistory');var sph=document.getElementById('history-search-ph');if(sph)sph.placeholder=t('searchHistory');
+}
+
+function renderReport(){
+  const now=new Date(),ms=new Date(now.getFullYear(),now.getMonth(),1).toISOString();
+  const mh=S.history.filter(h=>h.date>=ms);
+  if(!mh.length){$('#monthly-report').innerHTML='<div class="empty-state"><p>' + (LANG==='en'?'No records this month':'本月还没有记录') + '</p></div>';return;}
+  const tm=mh.reduce((s,h)=>s+h.multiplier,0),ts=mh.reduce((s,h)=>s+(h.timeSaved||0),0);
+  const avg=Math.round(tm/mh.length),uniq=[...new Set(mh.map(h=>h.leverName))];
+  const cnt={};mh.forEach(h=>{cnt[h.leverName]=(cnt[h.leverName]||0)+1;});
+  const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0];
+  $('#monthly-report').innerHTML=`
+    <h4>📊 ${LANG==='en'?(now.getMonth()+1)+'/'+now.getFullYear():now.getFullYear()+'年'+(now.getMonth()+1)+'月'} · ${t('monthlyReport')}</h4>
+    <div class="mr"><span>⚡ ${t('totalLevers')}</span><span class="mrv">${mh.length}次</span></div>
+    <div class="mr"><span>📈 平均倍率</span><span class="mrv">${avg}x</span></div>
+    <div class="mr"><span>⏱ ${t('savedHours')}</span><span class="mrv">${Math.round(ts/60)}小时</span></div>
+    <div class="mr"><span>🔧 最常用</span><span class="mrv">${top?top[0]:'-'}</span></div>
+    <div class="mr"><span>🛠️ 杠杆种类</span><span class="mrv">${uniq.length}种</span></div>
+    <button class="btn btn-outline btn-block btn-sm" style="margin-top:12px" onclick="shareReport()">📤 分享月报</button>`;
+}
+function shareReport(){
+  const now=new Date(),ms=new Date(now.getFullYear(),now.getMonth(),1).toISOString();
+  const mh=S.history.filter(h=>h.date>=ms);
+  const tm=mh.reduce((s,h)=>s+h.multiplier,0),ts=Math.round(mh.reduce((s,h)=>s+(h.timeSaved||0),0)/60);
+  const t=`📊 我的${now.getFullYear()}年${now.getMonth()+1}月 · 支点报告\n⚡ 撬动${mh.length}次 | 📈 平均${Math.round(tm/mh.length)}x倍率 | ⏱ 省${ts}小时\n\n🔥 已连续使用${S.streak.count}天\n\n"给我一个支点，我能撬动整个AI时代"\n\n👉 你也来试试：${window.location.origin}`;
+  shareIt(Math.round(tm/mh.length)+'x','月度报告',t);
+}
+function filterHistory(){
+  var q = (document.getElementById('history-search')||{}).value||'';
+  renderAllHistory(q.toLowerCase());
+}
+
+function renderAllHistory(filter){
+  let all=S.history.slice().reverse();
+  if(filter)all=all.filter(h=>(h.title||'').toLowerCase().includes(filter)||(h.content||'').toLowerCase().includes(filter)||(h.leverName||'').toLowerCase().includes(filter));
+  const c=$('#all-history');
+  if(!all.length){c.innerHTML='<div class="empty-state"><span class="ee">◈</span><p>' + t('noData') + '</p></div>';return;}
+  c.innerHTML=all.map(h=>`
+    <div class="history-item" onclick="showResult('${h.id}')">
+      <span class="hi">${h.leverIcon||'🔧'}</span>
+      <div class="hc"><div class="hct">${h.title||h.inputPreview}</div><div class="hcd">${fmtDate(h.date)} · ${(LEVER_META[h.leverType]&&LEVER_META[h.leverType].name)||h.leverName}</div></div>
+      <span class="hm">${h.multiplier}x</span>
+    </div>`).join('');
+}
+$('#btn-reset').addEventListener('click',()=>{
+  if(confirm(LANG==='en'?'Reset all data? This cannot be undone.':'确定重置所有数据？此操作不可恢复。')){
+    localStorage.removeItem('lever_v4');localStorage.removeItem('lever_pw');localStorage.removeItem('lever_free_uses');
+    S=JSON.parse(JSON.stringify(DEF));obStep=0;obData={name:'',profession:'',goal:'',aiLevel:''};
+    pickedStarter=null;selectedLeverHome=null;
+    show('onboard');renderOb();toast(LANG==='en'?'Reset complete':'已重置');
+  }
+});
+
+// ============================================================
+// PAYWALL
+// ============================================================
+function checkTrial(){
+  if(S.isPro){
+    var h2 = document.getElementById('free-uses-hint');
+    if(h2) h2.style.display = 'none';
+    return;
+  }
+  var used = S.history.length;
+  var maxFree = 3;
+  if(used >= maxFree){
+    showPaywall();
+    return;
+  }
+  var remaining = maxFree - used;
+  var hint = document.getElementById('free-uses-hint');
+  if(hint){
+    hint.style.display = 'block';
+    hint.innerHTML = LANG==='en'
+      ? '🎁 Free Trial: <span style="color:#e8e8f0">' + used + ' / ' + maxFree + '</span> uses' + (remaining <= 1 ? ' — <span style="color:#e2a83d">' + remaining + ' left!</span>' : '')
+      : '🎁 免费体验：<span style="color:#e8e8f0">' + used + ' / ' + maxFree + '</span> 次' + (remaining <= 1 ? ' — <span style="color:#e2a83d">还剩 ' + remaining + ' 次！</span>' : '');
+  }
+}
+
+function showPaywall(){
+  const total=S.history.length,tm=S.history.reduce((s,h)=>s+h.multiplier,0),ts=S.history.reduce((s,h)=>s+(h.timeSaved||0),0);
+  const avg=total?Math.round(tm/total):0;
+  const ov=document.createElement('div');ov.className='pw-overlay';ov.id='pw-overlay';
+  ov.innerHTML=`
+    <div class="pw-card" id="pw-card">
+      <div class="pwi">◇</div><h3>${t('trialExpired')}</h3>
+      <div class="pwd">${LANG==='en'?'You\'ve leveraged':'试用期已撬动'}<strong>${total}</strong> ${LANG==='en'?'things':'件事'} · ${LANG==='en'?'avg':'平均倍率'}<strong>${avg}x</strong> · ${LANG==='en'?'saved':'节省'}<strong>${Math.round(ts/60)}h</strong></div>
+      <div class="pw-stats">
+        <div class="pw-stat"><div class="psv">${total}</div><div class="psl">${t('totalLevers')}</div></div>
+        <div class="pw-stat"><div class="psv">${avg}x</div><div class="psl">${t('avgMult')}</div></div>
+        <div class="pw-stat"><div class="psv">${Math.round(ts/60)}h</div><div class="psl">${t('savedHours')}</div></div>
+      </div>
+      <div class="pw-plans">
+        <div class="pw-plan on" data-p="monthly" onclick="pickPlan(this,'monthly')"><div class="pp">¥9.9</div><div class="ppd">/${LANG==='en'?'mo':'月'}</div><div class="ppt">${t('planMonthly')}</div></div>
+        <div class="pw-plan" data-p="lifetime" onclick="pickPlan(this,'lifetime')"><div class="pp">¥68</div><div class="ppd">${t('planLifetime')}</div><div class="ppt">${LANG==='en'?'Best value':'最划算'}</div></div>
+      </div>
+      <button class="btn btn-primary btn-block" id="pw-buy-btn" onclick="doBuy()">💳 ${t('payNow')}</button>
+      <div id="pw-extra"></div>
+      <button class="pw-close" onclick="closePw()">${t('thinkLater')}</button>
+    </div>`;
+  document.body.appendChild(ov);
+}
+let chosenPlan='monthly';
+function pickPlan(el,p){chosenPlan=p;el.parentElement.querySelectorAll('.pw-plan').forEach(x=>x.classList.remove('on'));el.classList.add('on');}
+function closePw(){var o=document.getElementById('pw-overlay');if(o)o.remove();}
+
+async function doBuy(){
+  const btn=$('#pw-buy-btn');btn.disabled=true;btn.innerHTML='<span class="spinner"></span> 创建订单…';
+
+  try{
+    const res=await fetch('/api/payment/create',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({plan:chosenPlan})});
+    const d=await res.json();
+    if(!d.success){toast('支付服务暂不可用：'+d.error);btn.disabled=false;btn.innerHTML='💳 立即支付';return;}
+
+    if(d.mode==='manual'){
+      var amt = d.amount || (chosenPlan==='lifetime'?68:9.9);
+      var planName = chosenPlan==='lifetime'?t('planLifetime'):t('planMonthly');
+      var extra = document.getElementById('pw-extra');
+      extra.innerHTML = '<div style="text-align:center;margin-top:14px;padding:16px;background:rgba(0,0,0,.2);border-radius:12px">'
+        +'<div style="font-size:14px;color:#e2a83d;font-weight:600;margin-bottom:10px">\ud83d\udcf1 '+(LANG==='en'?'Scan with WeChat to Pay':'微信扫码支付')+'</div>'
+        +'<img src="/qrcode.png" style="width:200px;height:auto;max-height:260px;border-radius:8px;background:#fff;padding:8px;margin:0 auto;display:block;object-fit:contain" onerror="this.style.display=\'none\'">'
+        +'<div style="margin-top:10px;font-size:14px;color:#e8e8f0">\u00a5<strong>'+amt+'</strong> ('+planName+')</div>'
+        +'<div style="font-size:10px;color:#5e5e78;margin-top:8px">'+(LANG==='en'?'After payment, click below to unlock':'支付后点击下方按钮解锁')+'</div>'
+        +'<button class="btn btn-primary btn-block" style="margin-top:10px" onclick="unlockAfterPay(\''+d.orderId+'\')">'+(LANG==='en'?'\u2705 I Have Paid - Unlock Now':'\u2705 我已支付 - 立即解锁')+'</button>'
+        +'</div>';
+      btn.style.display='none';
+    }
+
+    if(d.mode==='payjs'){
+      // PayJS mode: show QR code
+      const extra=$('#pw-extra');
+      extra.innerHTML=`
+        <div style="text-align:center;margin-top:14px">
+          <div style="font-size:13px;color:#9494ad;margin-bottom:10px">📱 微信扫码支付 ¥${d.amount}</div>
+          <img src="${d.qrcode||d.codeUrl}" style="width:180px;height:180px;border-radius:8px" onerror="this.style.display='none'">
+          ${d.codeUrl&&!d.qrcode?`<div style="margin-top:10px"><a href="${d.codeUrl}" style="color:#e2a83d;font-size:13px">点击打开支付页面</a></div>`:''}
+          <div style="font-size:11px;color:#5e5e78;margin-top:10px">支付后自动解锁</div>
+        </div>`;
+      btn.style.display='none';
+      // Poll for payment status
+      pollPayment(d.orderId);
+    }
+  }catch(e){toast(LANG==='en'?'Network error':'网络错误');btn.disabled=false;btn.innerHTML='💳 立即支付';}
+}
+
+function unlockAfterPay(orderId){
+  var extra = document.getElementById('pw-extra');
+  if(!extra) return;
+  extra.innerHTML = '<div style="text-align:center;margin-top:14px;padding:16px;background:rgba(0,0,0,.2);border-radius:12px">'
+    +'<div style="font-size:13px;color:#e2a83d;margin-bottom:10px">'+(LANG==='en'?'Enter your WeChat name to verify payment':'请输入你的微信昵称用于核实付款')+'</div>'
+    +'<input id="pw-nickname" placeholder="'+(LANG==='en'?'WeChat nickname':'微信昵称')+'" style="width:100%;padding:10px;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.1);border-radius:8px;font-size:14px;color:#e8e8f0;text-align:center;margin-bottom:10px">'
+    +'<button class="btn btn-primary btn-block" onclick="submitPaymentProof(\''+orderId+'\')">'+(LANG==='en'?'Submit for Verification':'提交验证')+'</button>'
+    +'<div style="font-size:10px;color:#5e5e78;margin-top:8px">'+(LANG==='en'?'Verified within 24h after payment':'支付后24小时内确认开通')+'</div>'
+    +'</div>';
+}
+function submitPaymentProof(orderId){
+  var nick = document.getElementById('pw-nickname');
+  if(!nick||!nick.value.trim()){toast(LANG==='en'?'Please enter your WeChat name':'请输入微信昵称');return;}
+  fetch('/api/payment/verify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({orderId:orderId,proof:nick.value.trim()})});
+  var extra = document.getElementById('pw-extra');
+  if(extra) extra.innerHTML = '<div style="text-align:center;margin-top:14px;padding:20px"><div class="spinner" style="margin:0 auto 10px"></div><div style="font-size:13px;color:#e2a83d">'+(LANG==='en'?'Waiting for payment confirmation...':'等待支付确认中...')+'</div><div style="font-size:10px;color:#5e5e78;margin-top:6px">'+(LANG==='en'?'Auto-unlock after admin verifies payment':'管理员核实支付后自动开通')+'</div></div>';
+  pollPaymentStatus(orderId);
+}
+function pollPaymentStatus(orderId){
+  var tries = 0;
+  var iv = setInterval(function(){
+    fetch('/api/payment/status/'+orderId).then(function(r){return r.json();}).then(function(d){
+      if(d.status==='paid'){
+        clearInterval(iv);
+        S.isPro=true;S.plan=d.plan||'monthly';save();
+        var o=document.getElementById('pw-overlay');if(o)o.remove();
+        var tb=document.getElementById('trial-badge');if(tb)tb.style.display='none';
+        var th=document.getElementById('free-uses-hint');if(th)th.style.display='none';
+        toast('🎉 '+(LANG==='en'?'Payment verified! Unlocked!':'支付已确认！已解锁！'));
+      }
+    }).catch(function(){});
+    tries++;
+    if(tries>240) clearInterval(iv); // 10 min timeout
+  }, 2500);
+}
+
+async function submitProof(orderId){
+  const proof=document.getElementById('pw-proof')?.value?.trim();
+  if(!proof){toast('请输入转账单号或昵称');return;}
+  const res=await fetch('/api/payment/verify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({orderId,proof})});
+  const d=await res.json();
+  if(d.success){
+    toast('✅ '+d.message);
+    // Store orderId for later status check
+    localStorage.setItem('lever_order',orderId);
+    closePw();
+  }else{toast('提交失败：'+d.error);}
+}
+
+async function pollPayment(orderId){
+  for(let i=0;i<60;i++){ // Poll for up to 5 minutes
+    await new Promise(r=>setTimeout(r,5000));
+    try{
+      const res=await fetch('/api/payment/status/'+orderId);const d=await res.json();
+      if(d.status==='paid'){
+        S.isPro=true;S.plan=d.plan;save();
+        const o=$('#pw-overlay');if(o)o.remove();
+        localStorage.removeItem('lever_pw');
+        toast('🎉 支付成功！已解锁全部杠杆');
+        return;
+      }
+    }catch(e){}
+  }
+  toast('支付确认超时，如已支付请联系管理员');
+}
+
+// Check pending order on app init
+(function checkPendingOrder(){
+  const oid=localStorage.getItem('lever_order');
+  if(!oid||S.isPro)return;
+  fetch('/api/payment/status/'+oid).then(r=>r.json()).then(d=>{
+    if(d.status==='paid'){S.isPro=true;S.plan=d.plan||'monthly';save();localStorage.removeItem('lever_order');}
+  }).catch(()=>{});
+})();
+
+// ============================================================
+// UTILS
+// ============================================================
+function fmtDate(s){const d=new Date(s),n=new Date(),diff=n-d;
+  if(diff<6e4)return'刚刚';if(diff<36e5)return Math.floor(diff/6e4)+'分钟前';
+  if(diff<864e5)return Math.floor(diff/36e5)+'小时前';
+  if(diff<6048e5)return Math.floor(diff/864e5)+'天前';
+  return(d.getMonth()+1)+'/'+d.getDate();}
+function escapeH(s){const d=document.createElement('div');d.textContent=s;return d.innerHTML;}
+function linkify(t){return t.replace(/(https?:\/\/[^\s<>\"']+)/g,'<a href=\"$1\" target=\"_blank\" style=\"color:#4b9fe8;text-decoration:underline\">$1</a>');}
+function contentHTML(t){return linkify(escapeH(t));}
+function copyTextSimple(t){
+  if(navigator.clipboard){navigator.clipboard.writeText(t).catch(function(){});return;}
+  var ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.left='-9999px';
+  document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);
+}
+
+function copyText(t){
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(t).then(()=>toast('✅ 已复制')).catch(()=>fallbackCopy(t));
+  }else{fallbackCopy(t);}
+}
+function fallbackCopy(t){
+  const ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.left='-9999px';
+  document.body.appendChild(ta);ta.select();
+  try{document.execCommand('copy');toast('✅ 已复制');}catch(e){toast('复制失败，请手动选择');}
+  document.body.removeChild(ta);
+}
+// Share data store
+let _shareText='',_shareShort='';
+
+function shareIt(mult,leverName,extra){
+  const days=S.streak.count;const origin=window.location.origin||'http://121.43.160.88';
+  _shareText=`🔧 我用「支点」撬动了一次${mult}倍率输出\n🧠 杠杆：${leverName}\n🔥 已连续${days}天\n\n"给我一个支点，我能撬动整个AI时代"\n\n👉 ${origin}`;
+  _shareShort=`我用「支点」撬动了${mult}x（${leverName}）！已连续${days}天。👉 ${origin}`;
+
+  const ov=document.createElement('div');ov.className='share-overlay';ov.id='share-overlay';
+  ov.innerHTML=`
+  <div class="share-panel">
+    <h4>📤 ${t('shareTo')}</h4>
+    <div class="share-grid">
+      <div class="share-target" data-p="wechat"><div class="st-icon st-wechat">💬</div><div class="st-label">${t('wechatFriend')}</div></div>
+      <div class="share-target" data-p="moments"><div class="st-icon st-moments">🟢</div><div class="st-label">${t('moments')}</div></div>
+      <div class="share-target" data-p="red"><div class="st-icon st-red">📕</div><div class="st-label">${t('rednote')}</div></div>
+      <div class="share-target" data-p="copy"><div class="st-icon st-copy">📋</div><div class="st-label">${t('copyText2')}</div></div>
+    </div>
+    <button class="share-close" onclick="closeShare()">${t('cancel')}</button>
+  </div>`;
+  document.body.appendChild(ov);
+
+  // Bind click events (no inline onclick with broken strings)
+  ov.querySelectorAll('.share-target').forEach(el=>{
+    el.addEventListener('click',()=>{
+      const p=el.dataset.p;
+      const txt=p==='moments'||p==='red'?_shareShort:_shareText;
+      closeShare();
+      copyText(txt);
+      const hints={
+        wechat:'✅ 已复制！打开微信 → 粘贴发送给好友',
+        moments:'✅ 已复制！打开微信朋友圈 → 长按粘贴',
+        red:'✅ 已复制！打开小红书 → 写笔记 → 粘贴',
+        copy:'✅ 已复制！去任何地方粘贴分享'
+      };
+      toast(hints[p]||'✅ 已复制，去分享吧');
+    });
+  });
+}
+function closeShare(){const o=$('#share-overlay');if(o)o.remove();}
+
+// ============================================================
+// GLOBAL ERROR HANDLER
+// ============================================================
+window.addEventListener('error',e=>{
+  console.error('App error:',e.error?.message||e.message);
+  if(e.error?.message?.includes('localStorage')){toast(LANG==='en'?'Storage error. Try refreshing.':'存储异常，尝试刷新页面');}
+});
+window.addEventListener('unhandledrejection',e=>{
+  console.error('Promise error:',e.reason?.message);
+});
+
+// ============================================================
+// AMBIENT MUSIC — HTML5 real audio, clean & simple
+// ============================================================
+// Music tracks — add more .mp3 files to /music/ folder
+const MUSIC_LIST=['zhuying.mp3'];
+let musicAudio=null,musicOn=false,musicIdx=parseInt(localStorage.getItem('lever_music_idx')||'0');
+
+function toggleMusic(){
+  if(musicOn){stopMusic();return;}
+  startMusic();
+}
+function startMusic(){
+  try{
+    if(!musicAudio){musicAudio=new Audio();musicAudio.loop=true;musicAudio.volume=0.15;}
+    musicIdx=(musicIdx+1)%MUSIC_LIST.length;
+    localStorage.setItem('lever_music_idx',musicIdx);
+    musicAudio.src='/music/'+MUSIC_LIST[musicIdx];
+    musicAudio.load();
+    musicAudio.play().then(()=>{
+      musicOn=true;
+      const btn=document.getElementById('music-toggle');
+      if(btn){btn.classList.add('on');btn.textContent='🔥';const lb=document.getElementById('music-label');if(lb)lb.classList.add('show');}
+      localStorage.setItem('lever_music','on');
+    }).catch(()=>{musicOn=false;});
+  }catch(e){console.log('Audio error');musicOn=false;}
+}
+function stopMusic(){
+  musicOn=false;
+  if(musicAudio)musicAudio.pause();
+  const btn=document.getElementById('music-toggle');
+  if(btn){btn.classList.remove('on');btn.textContent='🎵';const lb=document.getElementById('music-label');if(lb)lb.classList.remove('show');}
+  localStorage.setItem('lever_music','off');
+}
+
+// ============================================================
+// MUSIC TRACK ROTATION — different each visit
+// ============================================================
+// Add your own royalty-free MP3 files to /music/ folder on server
+// Wikipedia Commons: Chinese Guqin
+
+// ============================================================
+// INIT
+// ============================================================
+// INIT
+// ============================================================
+(function(){
+  try{
+  // Apply i18n to static UI
+  $('#nav-home-text').textContent=t('home');$('#nav-lib-text').textContent=t('library');$('#nav-me-text').textContent=t('profile');
+  
+  const hq=$('.hero-quote');if(hq)hq.innerHTML=LANG==='en'?t('heroQuote'):'万法归心<span class="hq-highlight">，</span>一念撬动乾坤';
+  const sh=$('#history-search');if(sh)sh.placeholder=t('searchHistory');
+  document.title=t('appName')+' — '+t('tagline');
+
+  // Check for paywall preview
+  if(window.location.search.includes('paywall=1')){showPaywall();}
+
+  if(S.onboarded&&S.profile.name){
+    if(!S.firstDone){show('first');renderFirst();}
+    else{show('home');renderHome();}
+  }else{show('onboard');renderOb();}
+  // SW disabled during development — uncomment for production
+  // if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+  }catch(e){console.error('Init error:',e.message);alert('App failed to start. Please refresh.');}
+})();
+</script>
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg"><symbol id="ic-flame" viewBox="0 0 24 24"><path d="M12 2C9 7 6 10 6 14a6 6 0 0012 0c0-4-3-7-6-12z" fill="#f0a060" opacity=".8"/><path d="M12 5C10 8 8 10 8 13a4 4 0 008 0c0-3-2-5-4-8z" fill="#ffcc80" opacity=".9"/><circle cx="12" cy="16" r="1.5" fill="#fff" opacity=".6"/></symbol></svg>
+</body>
+</html>

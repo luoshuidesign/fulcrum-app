@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>支点 · 全球实时</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"/>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#060810;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:#c0c8d8;overflow:hidden;height:100vh}
+#map{position:absolute;inset:0;z-index:0;background:#e8e4df}
+.leaflet-container{background:#e8e4df!important}
+img.leaflet-tile{background:#e8e4df!important}
+.header{position:fixed;top:0;left:0;right:0;z-index:100;padding:14px 24px;display:flex;align-items:center;justify-content:space-between;pointer-events:none}
+.header>*{pointer-events:auto}
+.logo-name{font-size:18px;font-weight:700;color:#fff;letter-spacing:1px;position:absolute;left:50%;transform:translateX(-50%);text-shadow:0 0 10px rgba(200,160,96,.3)}
+.logo-name span{color:#f0c060}
+.status{display:flex;align-items:center;gap:8px;padding:6px 14px;border-radius:20px;background:rgba(12,14,28,.92);border:1px solid rgba(255,255,255,.06);font-size:11px;color:#6a6e7c}
+.status .dot{width:7px;height:7px;border-radius:50%;background:#4a8;box-shadow:0 0 8px #4a8;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.bottom{position:fixed;bottom:0;left:0;right:0;z-index:100;background:rgba(8,10,20,.96);border-top:1px solid rgba(255,255,255,.05);padding:6px 20px 10px}
+.bottom .grid{display:grid;grid-template-columns:1fr 1fr;gap:2px 24px}
+.bb-row{display:flex;align-items:center;padding:3px 0;font-size:11px;gap:10px}
+.bb-bar{flex:1;height:3px;background:rgba(255,255,255,.04);border-radius:2px;overflow:hidden}
+.bb-bar-inner{height:100%;border-radius:2px;transition:width .8s}
+.bb-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.bb-label{color:#6a6e7c;min-width:55px;font-size:10px}
+.bb-value{font-weight:600;color:#c0c8d8}
+.bb-tag{font-size:9px;padding:2px 8px;border-radius:10px;background:rgba(255,255,255,.04);color:#6a6e7c}
+.c-gold .bb-dot{background:#f0a060;box-shadow:0 0 6px #f0a060}
+.c-gold .bb-bar-inner{background:linear-gradient(90deg,transparent,#f0a060)}
+.c-blue .bb-dot{background:#6898c8;box-shadow:0 0 6px #6898c8}
+.c-blue .bb-bar-inner{background:linear-gradient(90deg,transparent,#6898c8)}
+.c-green .bb-dot{background:#4a8;box-shadow:0 0 6px #4a8}
+.c-green .bb-bar-inner{background:linear-gradient(90deg,transparent,#4a8)}
+.c-pink .bb-dot{background:#c878a0;box-shadow:0 0 6px #c878a0}
+.c-pink .bb-bar-inner{background:linear-gradient(90deg,transparent,#c878a0)}
+.c-teal .bb-dot{background:#60c0a0;box-shadow:0 0 6px #60c0a0}
+.c-teal .bb-bar-inner{background:linear-gradient(90deg,transparent,#60c0a0)}
+.c-purple .bb-dot{background:#8890d0;box-shadow:0 0 6px #8890d0}
+.c-purple .bb-bar-inner{background:linear-gradient(90deg,transparent,#8890d0)}
+.c-red .bb-dot{background:#e04040;box-shadow:0 0 6px #e04040}
+.c-red .bb-bar-inner{background:linear-gradient(90deg,transparent,#e04040)}
+.c-amber .bb-dot{background:#f0c060;box-shadow:0 0 6px #f0c060}
+.c-amber .bb-bar-inner{background:linear-gradient(90deg,transparent,#f0c060)}
+.ai-row{display:flex;gap:10px;padding:4px 0 6px}
+.ai-row input{flex:1;background:rgba(8,10,20,.96);border:1px solid rgba(104,152,200,.12);border-radius:20px;padding:10px 16px;font-size:12px;color:#c0c8d8;outline:none}
+.ai-row input:focus{border-color:rgba(104,152,200,.4)}
+.ai-row button{background:#6898c8;color:#fff;border:none;border-radius:20px;padding:10px 20px;font-size:12px;cursor:pointer;font-weight:600}
+.ai-resp{font-size:11px;color:#889;line-height:1.7;padding:4px 0;display:none;max-height:160px;overflow-y:auto}
+.ai-speak{float:right;background:none;border:none;color:#6898c8;cursor:pointer;font-size:16px}
+.leaflet-tooltip{background:rgba(10,12,24,.96)!important;border:1px solid rgba(255,255,255,.08)!important;color:#c0c8d8!important;font-size:11px!important;padding:5px 12px!important;border-radius:6px!important}
+.visitor-log{position:fixed;left:14px;top:75px;z-index:99;width:200px;pointer-events:none;overflow-y:auto;opacity:.9;font-size:12px;line-height:2;max-height:calc(100vh - 180px);scrollbar-width:none}
+.visitor-log::-webkit-scrollbar{display:none}
+.visitor-log .vl-head{font-size:11px;color:#8aa;letter-spacing:2px;padding:4px 0 8px;font-weight:600}
+.vl-entry{display:flex;gap:8px;padding:2px 0;border-bottom:1px solid rgba(255,255,255,.02);animation:fadeIn .4s ease}
+.vl-city{color:#bbc;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px}
+.vl-country{color:#778;font-size:10px;flex-shrink:0}
+.vl-count{color:#6898c8;font-size:13px;font-weight:700;flex-shrink:0;min-width:20px;text-align:right}
+.leaflet-control-zoom a{background:rgba(10,12,24,.9)!important;color:#888!important;border-color:rgba(255,255,255,.06)!important;width:30px!important;height:30px!important;line-height:30px!important}
+</style></head><body>
+<div id="map"></div>
+<div class="visitor-log" id="visitor-log"></div>
+<header class="header"><div></div><div class="logo-name"><span>支点</span> · 全球实时</div><div class="status"><div class="dot"></div>运行中</div></header>
+<div class="bottom">
+  <div class="ai-row"><input id="ai-ask" placeholder="◆ 问AI任何问题…" onkeydown="if(event.key==='Enter')aiAsk()"><button onclick="aiAsk()">发送</button><button onclick="speechSynthesis.cancel();document.getElementById('ai-ask').value='';document.getElementById('ai-resp').style.display='none'" style="background:transparent;border:1px solid rgba(255,255,255,.1);color:#667;min-width:32px">✕</button></div>
+  <div class="ai-resp" id="ai-resp"></div>
+  <div class="grid" id="grid">
+    <div class="bb-row c-gold"><div class="bb-dot"></div><span class="bb-label">独立访客</span><span class="bb-value" id="bv0">-</span><div class="bb-bar"><div class="bb-bar-inner" id="bb0"></div></div><span class="bb-tag">UV</span></div>
+    <div class="bb-row c-blue"><div class="bb-dot"></div><span class="bb-label">页面浏览</span><span class="bb-value" id="bv1">-</span><div class="bb-bar"><div class="bb-bar-inner" id="bb1"></div></div><span class="bb-tag">PV</span></div>
+    <div class="bb-row c-green"><div class="bb-dot"></div><span class="bb-label">杠杆调用</span><span class="bb-value" id="bv2">-</span><div class="bb-bar"><div class="bb-bar-inner" id="bb2"></div></div><span class="bb-tag">AI</span></div>
+    <div class="bb-row c-pink"><div class="bb-dot"></div><span class="bb-label">覆盖国家</span><span class="bb-value" id="bv3">-</span><div class="bb-bar"><div class="bb-bar-inner" id="bb3"></div></div><span class="bb-tag">CT</span></div>
+    <div class="bb-row c-teal"><div class="bb-dot"></div><span class="bb-label">中国占比</span><span class="bb-value" id="bv4">-</span><div class="bb-bar"><div class="bb-bar-inner" id="bb4"></div></div><span class="bb-tag">CN</span></div>
+    <div class="bb-row c-purple"><div class="bb-dot"></div><span class="bb-label">活跃城市</span><span class="bb-value" id="bv5">-</span><div class="bb-bar"><div class="bb-bar-inner" id="bb5"></div></div><span class="bb-tag">CT</span></div>
+    <div class="bb-row c-red"><div class="bb-dot"></div><span class="bb-label">注册用户</span><span class="bb-value" id="bv6">-</span><div class="bb-bar"><div class="bb-bar-inner" id="bb6"></div></div><span class="bb-tag">👤</span></div>
+    <div class="bb-row c-amber"><div class="bb-dot"></div><span class="bb-label">收款总额</span><span class="bb-value" id="bv7">-</span><div class="bb-bar"><div class="bb-bar-inner" id="bb7"></div></div><span class="bb-tag">¥</span></div>
+    <div class="bb-row c-amber"><div class="bb-dot"></div><span class="bb-label">订单待审</span><span class="bb-value" id="bv7">-</span><div class="bb-bar"><div class="bb-bar-inner" id="bb7"></div></div><span class="bb-tag">待</span></div>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.heat/0.2.0/leaflet-heat.js"></script>
+<script>
+var CN={CN:'中国',US:'美国',JP:'日本',KR:'韩国',GB:'英国',DE:'德国',FR:'法国',CA:'加拿大',AU:'澳大利亚',IN:'印度',SG:'新加坡',RU:'俄罗斯',BR:'巴西',TH:'泰国',VN:'越南',MY:'马来西亚',ID:'印尼',PH:'菲律宾',HK:'中国香港',TW:'中国台湾',MO:'中国澳门'};
+function cn(c){return CN[c]||c}
+var map=L.map('map',{center:[25,105],zoom:3,zoomControl:true,attributionControl:false,scrollWheelZoom:true,dragging:true});
+// 中文地图瓦片（高德）- 如果加载失败请检查浏览器控制台
+L.tileLayer('https://webrd{s}.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=8&x={x}&y={y}&z={z}',{subdomains:['01','02','03','04'],maxZoom:18,opacity:.6}).addTo(map);
+var heatLayer=null,mk=[];
+
+fetch('https://geo.datav.aliyun.com/areas_v3/bound/100000_full.json').then(function(r){return r.json()}).then(function(geo){
+  L.geoJSON(geo,{style:{color:'#e04040',weight:2.5,fillColor:'#e04040',fillOpacity:.06},interactive:false}).addTo(map);
+  L.geoJSON(geo,{style:{color:'rgba(224,64,64,.35)',weight:8,fillOpacity:0,opacity:.5},interactive:false}).addTo(map);
+}).catch(function(){});
+fetch('https://geo.datav.aliyun.com/areas_v3/bound/geojson?code=100000_full').then(function(r){return r.json()}).then(function(geo){
+  L.geoJSON(geo,{style:{color:'rgba(224,64,64,.1)',weight:.4,fillOpacity:0,dashArray:'2 10'},interactive:false}).addTo(map);
+}).catch(function(){});
+
+async function ld(){
+ try{
+  var r=await fetch('/api/geo');var d=await r.json();
+  d.total=d.total||0;d.pageViews=d.pageViews||0;d.leverCalls=d.leverCalls||0;d.points=d.points||[];
+  var cs={},cnct={};
+  d.points.forEach(function(p){var c=p.country||'??';cs[c]=(cs[c]||0)+1;if(c==='CN'&&p.city!=='?')cnct[p.city]=(cnct[p.city]||0)+1;});
+  var cntotal=cs['CN']||0;var cncl=Object.entries(cnct).sort(function(a,b){return b[1]-a[1]});
+  var regs=d.registrations||0;
+  var vals=[d.total,d.pageViews,d.leverCalls||0,Object.keys(cs).length,Math.round(cntotal/Math.max(1,d.total)*100)+'%',cncl.length,regs,'-'];
+  var maxs=[Math.max(1,d.total),Math.max(1,d.pageViews),Math.max(1,d.leverCalls||0),Math.max(1,Object.keys(cs).length),100,Math.max(1,cncl.length),Math.max(1,regs),1];
+  for(var i=0;i<8;i++){
+    var ve=document.getElementById('bv'+i);if(ve)ve.textContent=String(vals[i]);
+    var be=document.getElementById('bb'+i);if(be)be.style.width=Math.min(100,Math.round((String(vals[i]).replace(/[^0-9]/g,'')||0)/maxs[i]*100))+'%';
+  }
+  fetch('/api/stats?pw=admin123').then(function(r){return r.json()}).then(function(s){
+    document.getElementById('bv7').textContent='¥'+(s.payments?.total||0)+' ('+(s.payments?.paid||0)+'笔)';
+  }).catch(function(){});
+  var dens={};d.points.forEach(function(p){var k=Math.round(p.lat*2)/2+','+Math.round(p.lng*2)/2;dens[k]=(dens[k]||0)+1;});
+  var hd=[];for(var k in dens){var ps=k.split(',');hd.push([parseFloat(ps[0]),parseFloat(ps[1]),dens[k]*0.3]);}
+  if(heatLayer)map.removeLayer(heatLayer);
+  heatLayer=L.heatLayer(hd,{radius:22,blur:18,maxZoom:12,max:10,gradient:{0.15:'#3a5070',0.3:'#6898c8',0.45:'#4a8',0.6:'#f0c060',0.8:'#f0a060',1.0:'#f06080'}}).addTo(map);
+  mk.forEach(function(m){map.removeLayer(m)});mk=[];
+  d.points.forEach(function(p){
+    var icon=L.divIcon({className:'',html:'<div style="width:8px;height:8px;border-radius:50%;background:#6898c8;box-shadow:0 0 10px #6898c8,0 0 20px rgba(104,152,200,.6);opacity:1"></div>',iconSize:[8,8]});
+    mk.push(L.marker([p.lat,p.lng],{icon:icon}).addTo(map));
+  });
+   // Visitor log with counts
+  var vl=document.getElementById('visitor-log');if(vl){
+    var cityCounts={};d.points.forEach(function(p){var k=(p.city||'?')+'|'+(p.country||'??');cityCounts[k]=(cityCounts[k]||0)+1;});
+    var entries=Object.entries(cityCounts).sort(function(a,b){return b[1]-a[1]}).slice(0,20).map(function(e){
+      var parts=e[0].split('|');
+      return '<div class=vl-entry><span class=vl-city>'+parts[0]+'</span><span class=vl-country>'+parts[1]+'</span><span class=vl-count>'+e[1]+'</span></div>';
+    }).join('');
+    vl.innerHTML='<div class=vl-head>◆ 实时访客</div>'+entries||'<div class=vl-head>◆ 实时访客</div><div class=vl-entry>等待中…</div>';
+  }
+}catch(e){}
+}
+ld();setInterval(ld,20000);
+// Click map area to stop speaking and clear
+document.getElementById('map').addEventListener('click',function(){speechSynthesis.cancel();document.getElementById('ai-resp').style.display='none';document.getElementById('ai-ask').value='';});
+
+function speakAI(t){if(!window.speechSynthesis)return;speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang='zh-CN';u.rate=.85;u.pitch=1.15;u.volume=.9;var voices=speechSynthesis.getVoices();var best=voices.find(function(v){return v.lang.startsWith('zh')&&v.localService})||voices.find(function(v){return v.lang.startsWith('zh')})||voices[0];if(best)u.voice=best;speechSynthesis.speak(u);}
+async function aiAsk(){
+  var inp=document.getElementById('ai-ask');if(!inp||!inp.value.trim())return;
+  var btn=document.querySelector('.ai-row button');btn.disabled=true;btn.textContent='...';
+  var r=document.getElementById('ai-resp');r.style.display='block';r.textContent='思考中…';
+  try{
+    var res=await fetch('/api/leverage',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({leverType:'question-leverage',userInput:inp.value.trim()})});
+    var d=await res.json();
+    if(d.success)r.innerHTML='<b style=color:#6898c8>AI:</b> '+d.content.slice(0,600)+' <button class=ai-speak onclick="speakAI(this.parentElement.textContent.replace(\'AI: \',\'\'))" title=语音播报>🔊</button>';
+  }catch(e){r.textContent='请求失败';}
+  btn.disabled=false;btn.textContent='发送';
+}
+</script></body></html>
